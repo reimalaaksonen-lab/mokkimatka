@@ -304,7 +304,7 @@ function makeOverlays() {
     onAdd() { this.getPanes().floatPane.append(this.el); }
     onRemove() { this.el.remove(); }
     draw() {
-      if (!this.p) return;
+      if (!this.p || !this.getProjection()) return;
       const px = this.getProjection().fromLatLngToDivPixel(new google.maps.LatLng(this.p.lat, this.p.lng));
       if (!px) return;
       this.el.style.transform = this.el.classList.contains('car')
