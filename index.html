@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Mökkimatka</title>
+<title>Saaristomatka</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1720);--ink:light-dark(#10212f,#e8eef3);--mute:light-dark(#5a6b78,#97a7b4);--line:light-dark(#dfe5ea,#26343f);--card:light-dark(#f2f5f7,#16222d);--lake:#0b4f8a;--lake2:light-dark(#e2edf7,#12304a);--stop:#c8102e}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1720);--ink:light-dark(#10212f,#e8eef3);--mute:light-dark(#5a6b78,#97a7b4);--line:light-dark(#dfe5ea,#26343f);--card:light-dark(#f2f5f7,#16222d);--sea:#0b4f8a;--sea2:light-dark(#e2edf7,#12304a);--stop:#c8102e}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;display:grid;grid-template-rows:auto minmax(0,1fr);overflow:hidden}
-h1,h2,.big{font-family:"Barlow Semi Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;margin:0}
+h1,h2{font-family:"Barlow Semi Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;margin:0}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card)}
 button:focus-visible,input:focus-visible{outline:3px solid #4a9be0;outline-offset:2px}
@@ -23,56 +23,71 @@ button:focus-visible,input:focus-visible{outline:3px solid #4a9be0;outline-offse
 <body>
 
 <style>
-header{background:var(--lake);color:#fff;padding:10px 18px;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+header{background:var(--sea);color:#fff;padding:10px 18px;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
 header h1{font-size:30px}
 header p{margin:0;opacity:.85}
 </style>
 <header>
-  <h1>Mökkimatka</h1>
-  <p>Raision keskustasta Ahaistenniemeen, Taivassaloon</p>
+  <h1>Saaristomatka</h1>
+  <p>Veneellä Turun saaristoon – vesiväyliä pitkin</p>
 </header>
 
 <style>
 main{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;min-height:0}
 #mapwrap{position:relative;min-height:0}
-#map{position:absolute;inset:0;background:var(--lake2)}
+#map{position:absolute;inset:0;background:var(--sea2)}
 #panel{border-top:1px solid var(--line);padding:14px 16px 18px;overflow-y:auto;max-height:52dvh;background:var(--bg)}
 @media(min-width:900px){main{grid-template-columns:400px minmax(0,1fr);grid-template-rows:minmax(0,1fr)}#panel{order:-1;max-height:none;border-top:0;border-right:1px solid var(--line);padding:20px}}
-#followbtn{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:var(--lake);color:#fff;border:0;padding:0 18px;box-shadow:0 2px 10px #0005}
-.car{position:absolute;left:0;top:0;width:26px;height:52px;pointer-events:none;filter:drop-shadow(0 2px 3px #0007)}
-.car svg{width:100%;height:100%;display:block}
-.pin{position:absolute;left:0;top:0;transform:translate(-50%,-100%);background:var(--lake);color:#fff;font:600 13px Barlow,sans-serif;padding:3px 8px;border-radius:6px;white-space:nowrap;pointer-events:none}
-.pin::after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:var(--lake)}
-.pin.end{background:#2f7d3a}.pin.end::after{border-top-color:#2f7d3a}
+.layers{position:absolute;top:10px;right:10px;display:flex;background:#fff;border-radius:10px;box-shadow:0 2px 8px #0004;overflow:hidden}
+.layers button{border:0;border-radius:0;background:#fff;color:#10212f;padding:0 12px;font-size:14px}
+.layers button[aria-pressed=true]{background:var(--sea);color:#fff}
+#credit{position:absolute;left:8px;bottom:24px;background:#fffd;color:#333;font-size:12px;padding:2px 6px;border-radius:4px}
+#followbtn{position:absolute;left:50%;bottom:30px;transform:translateX(-50%);background:var(--sea);color:#fff;border:0;padding:0 18px;box-shadow:0 2px 10px #0005}
+#hint{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:var(--sea);color:#fff;padding:8px 14px;border-radius:10px;box-shadow:0 2px 10px #0005;font-weight:600;max-width:calc(100% - 140px);text-align:center}
+.boat{position:absolute;left:0;top:0;width:22px;height:48px;pointer-events:none;filter:drop-shadow(0 2px 3px #0008)}
+.boat svg{width:100%;height:100%;display:block}
+.pin{position:absolute;left:0;top:0;background:var(--sea);color:#fff;font:600 13px Barlow,sans-serif;padding:3px 8px;border-radius:6px;white-space:nowrap;pointer-events:none}
+.pin::after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:var(--sea)}
+.pin.end{background:#c8102e}.pin.end::after{border-top-color:#c8102e}
 </style>
 <main>
   <div id="mapwrap">
     <div id="map"></div>
-    <button id="followbtn" hidden>Seuraa autoa</button>
+    <div class="layers" id="layers">
+      <button type="button" data-l="chart" aria-pressed="true">Merikartta</button>
+      <button type="button" data-l="roadmap" aria-pressed="false">Kartta</button>
+      <button type="button" data-l="satellite" aria-pressed="false">Satelliitti</button>
+    </div>
+    <div id="hint" hidden></div>
+    <div id="credit">Merikartta ja väylät: Traficom ja Väylävirasto (CC BY 4.0). Ei navigointikäyttöön.</div>
+    <button id="followbtn" hidden>Seuraa venettä</button>
   </div>
 
   <style>
   #panel h2{font-size:22px;margin:4px 0 10px}
   #panel section+section{margin-top:18px}
-  .vehicles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
-  .vehicles button{display:grid;justify-items:center;gap:4px;padding:8px 4px;font-size:13px;line-height:1.2}
-  .vehicles button svg{width:22px;height:44px}
-  .vehicles button[aria-pressed=true]{border:2px solid var(--lake);background:var(--lake2);font-weight:600}
+  .harbours{display:grid;gap:8px}
+  .harbours button{text-align:start;padding:8px 12px;display:grid}
+  .harbours button small{color:var(--mute)}
+  .harbours button[aria-pressed=true]{border:2px solid var(--sea);background:var(--sea2)}
+  .speedin{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}
+  .speedin label{display:flex;align-items:center;gap:8px}
+  .speedin input{width:6em;min-height:44px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-size:18px}
+  .kn{font-family:"Barlow Semi Condensed",sans-serif;font-weight:700;font-size:22px;color:var(--sea)}
+  @media(prefers-color-scheme:dark){.kn{color:#7db8ec}}
   .note{color:var(--mute);font-size:14px;margin:8px 0 0}
   .routes{display:grid;gap:8px}
-  .routes button{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:4px 10px;align-items:center;text-align:start;padding:10px 12px}
-  .routes button[aria-pressed=true]{border:2px solid var(--lake);background:var(--lake2)}
+  .routes button{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:2px 10px;align-items:center;text-align:start;padding:10px 12px}
+  .routes button[aria-pressed=true]{border:2px solid var(--sea);background:var(--sea2)}
   .sw{width:14px;height:14px;border-radius:50%;grid-row:span 2}
   .rn{font-weight:600}
-  .rk{font-family:"Barlow Semi Condensed",sans-serif;font-weight:700;font-size:20px;grid-row:span 2}
+  .rk{font-family:"Barlow Semi Condensed",sans-serif;font-weight:700;font-size:20px;grid-row:span 2;text-align:end}
   .rd{color:var(--mute);font-size:14px}
-  .primary{width:100%;background:var(--lake);color:#fff;border:0;font-weight:600;font-size:18px;min-height:52px;margin-top:14px}
+  .primary{width:100%;background:var(--sea);color:#fff;border:0;font-weight:600;font-size:18px;min-height:52px;margin-top:14px}
   .primary:disabled{opacity:.5;cursor:default}
-  .link{background:none;border:0;color:var(--lake);text-decoration:underline;padding:0;min-height:36px}
+  .link{background:none;border:0;color:var(--sea);text-decoration:underline;padding:0;min-height:36px}
   @media(prefers-color-scheme:dark){.link{color:#7db8ec}}
   #status{color:var(--mute);font-size:15px;margin:6px 0}
-  .bar{height:6px;background:var(--card);border-radius:3px;overflow:hidden;margin-top:6px}
-  .bar i{display:block;height:100%;width:0;background:var(--lake);transition:width .2s}
   .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
   .stats div{background:var(--card);border-radius:10px;padding:8px 10px}
   .stats span{display:block;color:var(--mute);font-size:13px}
@@ -80,14 +95,14 @@ main{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(
   .via{margin:0 0 10px;color:var(--mute)}
   .stopbtn{width:100%;min-height:64px;margin-top:14px;background:var(--stop);color:#fff;border:0;font-family:"Barlow Semi Condensed",sans-serif;font-weight:700;font-size:26px;letter-spacing:.02em}
   .speed{display:grid;grid-template-columns:auto minmax(0,1fr) 3.5em;gap:10px;align-items:center;margin-top:14px}
-  .speed input{width:100%;height:44px;accent-color:var(--lake)}
+  .speed input{width:100%;height:44px;accent-color:var(--sea)}
   .speed output{font-weight:600;text-align:end}
   .row{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:10px}
   </style>
   <div id="panel">
     <section id="keybox" hidden>
       <h2>Google API -avain puuttuu</h2>
-      <p class="note">Liitä avain tiedoston alussa olevaan kohtaan <code>apiKey</code>, niin se toimii kaikilla. Testausta varten voit liittää sen myös tähän, jolloin se tallentuu vain tähän selaimeen.</p>
+      <p class="note">Liitä avain tiedoston alussa olevaan kohtaan <code>apiKey</code>. Testausta varten voit liittää sen myös tähän.</p>
       <form id="keyform" class="row">
         <input id="keyin" placeholder="AIza…" autocomplete="off" style="flex:1;min-height:44px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-size:16px">
         <button type="submit" style="padding:0 16px">Käytä</button>
@@ -95,22 +110,23 @@ main{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(
     </section>
 
     <div id="pick" hidden>
+      <p id="status">Ladataan karttaa ja vesiväyliä…</p>
       <section>
-        <h2>Valitse kulkuneuvo</h2>
-        <div class="vehicles" id="vehicles"></div>
-        <p class="note" id="vnote"></p>
+        <h2>1. Lähtösatama</h2>
+        <div class="harbours" id="harbours"></div>
       </section>
       <section>
-        <h2>Valitse reitti</h2>
-        <p id="status">Ladataan karttaa…</p>
-        <div class="bar" id="bar"><i></i></div>
-        <div class="routes" id="routes"></div>
-        <p class="note" id="rnote"></p>
-        <button class="primary" id="go" disabled>Lähde matkaan</button>
-        <div class="row">
-          <button class="link" id="reroll" hidden>Arvo uudet reittivaihtoehdot</button>
-          <button class="link" id="resetkey" hidden>Vaihda API-avain</button>
+        <h2>2. Veneen nopeus</h2>
+        <div class="speedin">
+          <label><input id="kmh" type="number" inputmode="decimal" min="1" max="120" step="1" value="30"> km/h</label>
+          <span class="kn" id="kn">16,2 solmua</span>
         </div>
+      </section>
+      <section>
+        <h2>3. Kohde</h2>
+        <p class="note" id="destnote">Napauta karttaa siinä kohdassa, johon haluat ajaa. Kohteen pitää olla vesialueella.</p>
+        <div class="routes" id="routes"></div>
+        <button class="primary" id="go" disabled>Käynnistä</button>
       </section>
     </div>
 
@@ -119,10 +135,10 @@ main{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(
       <div class="stats">
         <div><span>Ajettu</span><b id="sDone">0,0</b> km</div>
         <div><span>Perille</span><b id="sLeft">0,0</b> km</div>
-        <div><span>Matka-aika</span><b id="sTime">0</b> min</div>
+        <div><span>Matka-aika</span><b id="sTime">0:00</b></div>
       </div>
       <button class="stopbtn" id="stop">PYSÄYTÄ</button>
-      <label class="speed"><span>Nopeus</span><input type="range" id="speed" min="0" max="5" step="1" value="2"><output id="speedout">20×</output></label>
+      <label class="speed"><span>Kiihdytys</span><input type="range" id="speed" min="0" max="5" step="1" value="2"><output id="speedout">30×</output></label>
       <div class="row"><button class="link" id="abort">Keskeytä matka</button></div>
     </div>
 
@@ -140,333 +156,534 @@ main{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(
 .dlg header{display:block;padding:12px 16px}
 .dlg h2{font-size:24px}
 #svinfo{margin:2px 0 0;opacity:.9;font-size:15px}
-#pano{height:min(62dvh,560px);background:#111;position:relative}
-#svmsg{position:absolute;inset:0;display:grid;place-items:center;color:#ddd;padding:20px;text-align:center}
-.dlg footer{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;padding:12px 16px}
-.dlg footer a{color:inherit}
-#svgo{background:var(--lake);color:#fff;border:0;padding:0 22px;font-weight:600}
+#sat{height:min(62dvh,560px);background:#111}
+.dlg footer{display:flex;gap:10px;justify-content:flex-end;align-items:center;flex-wrap:wrap;padding:12px 16px}
+#svgo{background:var(--sea);color:#fff;border:0;padding:0 22px;font-weight:600}
 </style>
 <div id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="svtitle">
   <div class="dlg">
     <header><h2 id="svtitle">Pysähdyit tähän</h2><p id="svinfo"></p></header>
-    <div id="pano"><div id="svmsg">Haetaan Street View -kuvaa…</div></div>
-    <footer><a id="svlink" href="#" target="_blank" rel="noopener">Avaa Google Mapsissa</a><button id="svgo">Jatka matkaa</button></footer>
+    <div id="sat"></div>
+    <footer><button id="svgo">Jatka matkaa</button></footer>
   </div>
 </div>
 
 <script>
+/* Venereititys: väyläverkko + vesimaski. Ei riipu DOMista, jotta sitä voi testata Nodella. */
+class Heap {
+  constructor() { this.k = new Float64Array(1024); this.v = new Int32Array(1024); this.size = 0; }
+  push(key, val) {
+    if (this.size === this.k.length) { const k = new Float64Array(this.size * 2), v = new Int32Array(this.size * 2); k.set(this.k); v.set(this.v); this.k = k; this.v = v; }
+    let i = this.size++; const K = this.k, V = this.v;
+    while (i > 0) { const p = (i - 1) >> 1; if (K[p] <= key) break; K[i] = K[p]; V[i] = V[p]; i = p; }
+    K[i] = key; V[i] = val;
+  }
+  pop() {
+    const K = this.k, V = this.v, rk = K[0], rv = V[0], n = --this.size;
+    if (n > 0) {
+      const key = K[n], val = V[n]; let i = 0;
+      for (;;) { let c = 2 * i + 1; if (c >= n) break; if (c + 1 < n && K[c + 1] < K[c]) c++; if (K[c] >= key) break; K[i] = K[c]; V[i] = V[c]; i = c; }
+      K[i] = key; V[i] = val;
+    }
+    return [rk, rv];
+  }
+}
+const Engine = (() => {
+  const Z = 13, X1 = 4573, Y1 = 2342, SC = 2;       // maskin alkuperä (z13-tiilet) ja harvennus 2×
+  const MW = 4992, MH = 5632;
+  const WORLD = 256 * 2 ** Z;
+  let mask = null, G = null, cellM = 18.8;
+
+  function decodeMask(buf) {
+    const b = new Uint8Array(buf), m = new Uint8Array(MW * MH);
+    let p = 0;
+    const vi = () => { let n = 0, s = 0, x; do { x = b[p++]; n |= (x & 127) << s; s += 7; } while (x & 128); return n; };
+    for (let y = 0; y < MH; y++) {
+      let x = 0, v = 0, o = y * MW;
+      while (x < MW) { const r = vi(); if (v) m.fill(1, o + x, o + x + r); x += r; v ^= 1; }
+    }
+    return m;
+  }
+  const toCell = (lat, lng) => {
+    const gx = (lng + 180) / 360 * WORLD;
+    const s = Math.sin(lat * Math.PI / 180);
+    const gy = (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * WORLD;
+    return [(gx - X1 * 256) / SC, (gy - Y1 * 256) / SC];
+  };
+  const toLL = (cx, cy) => {
+    const gx = cx * SC + X1 * 256 + SC / 2, gy = cy * SC + Y1 * 256 + SC / 2;
+    const lng = gx / WORLD * 360 - 180;
+    const lat = Math.atan(Math.sinh(Math.PI * (1 - 2 * gy / WORLD))) * 180 / Math.PI;
+    return { lat: +lat.toFixed(6), lng: +lng.toFixed(6) };
+  };
+  const hav = (a, b) => {
+    const r = Math.PI / 180, dLat = (b.lat - a.lat) * r, dLng = (b.lng - a.lng) * r;
+    const s = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLng / 2) ** 2;
+    return 2 * 6371000 * Math.asin(Math.sqrt(s));
+  };
+  const blocked = (x, y) => x < 0 || y < 0 || x >= MW || y >= MH || mask[y * MW + x] === 1;
+
+  function init(maskBuf, graph) {
+    mask = decodeMask(maskBuf);
+    const nodes = graph.nodes.map(([lat, lng]) => ({ lat, lng }));
+    const edges = graph.edges.map(([a, b, len, c]) => {
+      const pts = []; for (let i = 0; i < c.length; i += 2) pts.push({ lat: c[i], lng: c[i + 1] });
+      return { a, b, len, pts };
+    });
+    const adj = nodes.map(() => []);
+    edges.forEach((e, i) => { adj[e.a].push(i); adj[e.b].push(i); });
+    // solmujen solut: osuma 1 solun säteellä
+    const cellNode = new Map();
+    nodes.forEach((n, i) => {
+      const [cx, cy] = toCell(n.lat, n.lng), x = Math.round(cx), y = Math.round(cy);
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const k = (y + dy) * MW + x + dx; if (!cellNode.has(k)) cellNode.set(k, i); }
+    });
+    const mid = toLL(MW / 2, MH / 2);
+    cellM = hav(toLL(MW / 2, MH / 2), toLL(MW / 2 + 1, MH / 2));
+    G = { nodes, edges, adj, cellNode, mid };
+  }
+
+  function inArea(lat, lng) { const [x, y] = toCell(lat, lng); return x >= 0 && y >= 0 && x < MW && y < MH; }
+  function isWater(lat, lng) { const [x, y] = toCell(lat, lng); return !blocked(Math.round(x), Math.round(y)); }
+
+  // Lähin vesisolu (spiraalihaku)
+  function nearestWater(x, y, R) {
+    if (!blocked(x, y)) return [x, y];
+    for (let r = 1; r <= R; r++)
+      for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
+        if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+        if (!blocked(x + dx, y + dy)) return [x + dx, y + dy];
+      }
+    return null;
+  }
+
+  // Näköyhteys kahden solun välillä (ei maata välissä)
+  function los(x0, y0, x1, y1) {
+    const n = Math.ceil(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) * 1.5) || 1;
+    for (let i = 0; i <= n; i++) {
+      const x = Math.round(x0 + (x1 - x0) * i / n), y = Math.round(y0 + (y1 - y0) * i / n);
+      if (blocked(x, y)) return false;
+    }
+    return true;
+  }
+  function smooth(cells) {
+    if (cells.length < 3) return cells;
+    const out = [cells[0]]; let i = 0;
+    while (i < cells.length - 1) {
+      let j = cells.length - 1;
+      while (j > i + 1 && !los(cells[i][0], cells[i][1], cells[j][0], cells[j][1])) j--;
+      out.push(cells[j]); i = j;
+    }
+    return out;
+  }
+
+  // Dijkstra vesimaskilla pisteestä: palauttaa yhteydet lähimpiin väyläsolmuihin (ja kohteeseen, jos annettu)
+  function waterSearch(lat, lng, opts = {}) {
+    const R = opts.R || 700, K = opts.K || 5;
+    const [fx, fy] = toCell(lat, lng);
+    const st = nearestWater(Math.round(fx), Math.round(fy), opts.snap || 25);
+    if (!st) return null;
+    const ox = st[0] - R, oy = st[1] - R, S = 2 * R + 1;
+    const dist = new Float64Array(S * S).fill(Infinity), par = new Int32Array(S * S).fill(-1);
+    const heap = new Heap();
+    const push = (d, i) => heap.push(d, i), pop = () => heap.pop();
+    const s0 = R * S + R; dist[s0] = 0; push(0, s0);
+    const found = [], got = new Set(); let target = null, limit = Infinity;
+    const tgt = opts.target ? (() => { const [tx, ty] = toCell(opts.target.lat, opts.target.lng); return nearestWater(Math.round(tx), Math.round(ty), 20); })() : null;
+    const DIRS = [[1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1], [1, 1, 1.4142], [1, -1, 1.4142], [-1, 1, 1.4142], [-1, -1, 1.4142]];
+    let steps = 0;
+    while (heap.size) {
+      const [d, i] = pop();
+      if (d > dist[i]) continue;
+      if (d > limit || ++steps > 3e6) break;
+      const lx = i % S, ly = (i / S) | 0, x = lx + ox, y = ly + oy;
+      const nk = G.cellNode.get(y * MW + x);
+      if (nk !== undefined && !got.has(nk)) {
+        got.add(nk); found.push({ node: nk, idx: i, cost: d });
+        if (found.length === 1) limit = d * 1.6 + 60;
+        if (found.length >= K) limit = Math.min(limit, d);
+      }
+      if (tgt && !target && x === tgt[0] && y === tgt[1]) { target = { idx: i, cost: d }; }
+      for (const [dx, dy, c] of DIRS) {
+        const nx = lx + dx, ny = ly + dy;
+        if (nx < 0 || ny < 0 || nx >= S || ny >= S) continue;
+        if (blocked(nx + ox, ny + oy)) continue;
+        if (dx && dy && (blocked(x + dx, y) || blocked(x, y + dy))) continue; // ei kulmien yli
+        const j = ny * S + nx, nd = d + c;
+        if (nd < dist[j]) { dist[j] = nd; par[j] = i; push(nd, j); }
+      }
+    }
+    const trace = idx => { const cells = []; for (let i = idx; i >= 0; i = par[i]) cells.push([i % S + ox, ((i / S) | 0) + oy]); return cells.reverse(); };
+    const toPts = (cells) => smooth(cells).map(([x, y]) => toLL(x, y));
+    const res = {
+      start: toLL(st[0], st[1]),
+      links: found.map(f => { const pts = toPts(trace(f.idx)); pts.push(G.nodes[f.node]); return { node: f.node, pts, len: polyLen(pts) }; }),
+    };
+    if (target) { const pts = toPts(trace(target.idx)); res.direct = { pts, len: polyLen(pts) }; }
+    return res;
+  }
+  const polyLen = pts => { let L = 0; for (let i = 1; i < pts.length; i++) L += hav(pts[i - 1], pts[i]); return L; };
+
+  // ---- Reitinhaku väyläverkossa (virtuaaliset solmut S ja T) ----
+  function buildProblem(from, to) {
+    const a = waterSearch(from.lat, from.lng, { target: to });
+    if (!a || !a.links.length) return { error: 'start' };
+    const b = waterSearch(to.lat, to.lng);
+    if (!b || !b.links.length) {
+      if (a.direct) return { a, b: null };
+      return { error: 'end' };
+    }
+    return { a, b };
+  }
+
+  function dijkstra(prob, wmul, banNodes, banEdges, rootPath) {
+    // solmut 0..n-1 + S=n + T=n+1. Kaaret: väylät (id 0..m-1), S-linkit (m+i), T-linkit (m+L+j), suora (m+L+L2)
+    const n = G.nodes.length, S = n, T = n + 1, m = G.edges.length;
+    const { a, b } = prob;
+    const La = a.links.length, Lb = b ? b.links.length : 0;
+    const extra = new Map(); // solmu -> [[edgeId, other, w]]
+    const addX = (u, v, id, w) => { if (!extra.has(u)) extra.set(u, []); extra.get(u).push([id, v, w]); };
+    a.links.forEach((l, i) => { addX(S, l.node, m + i, l.len); addX(l.node, S, m + i, l.len); });
+    if (b) b.links.forEach((l, j) => { addX(T, l.node, m + La + j, l.len); addX(l.node, T, m + La + j, l.len); });
+    if (a.direct) { addX(S, T, m + La + Lb, a.direct.len); }
+    const start = rootPath ? rootPath.nodes[rootPath.nodes.length - 1] : S;
+    const dist = new Map([[start, rootPath ? rootPath.cost : 0]]), prev = new Map();
+    const heap = [[dist.get(start), start]];
+    const push = (d, u) => { heap.push([d, u]); let k = heap.length - 1; while (k > 0) { const p = (k - 1) >> 1; if (heap[p][0] <= heap[k][0]) break; [heap[p], heap[k]] = [heap[k], heap[p]]; k = p; } };
+    const pop = () => { const t = heap[0], l = heap.pop(); if (heap.length) { heap[0] = l; let k = 0; for (;;) { let x = 2 * k + 1, y = x + 1, mm = k; if (x < heap.length && heap[x][0] < heap[mm][0]) mm = x; if (y < heap.length && heap[y][0] < heap[mm][0]) mm = y; if (mm === k) break; [heap[mm], heap[k]] = [heap[k], heap[mm]]; k = mm; } } return t; };
+    while (heap.length) {
+      const [d, u] = pop();
+      if (d > dist.get(u)) continue;
+      if (u === T) break;
+      const nb = [];
+      if (u < n) for (const ei of G.adj[u]) { const e = G.edges[ei]; nb.push([ei, e.a === u ? e.b : e.a, e.len]); }
+      if (extra.has(u)) nb.push(...extra.get(u));
+      for (const [ei, v, w] of nb) {
+        if (banEdges && banEdges.has(ei)) continue;
+        if (banNodes && banNodes.has(v)) continue;
+        const nd = d + w * (wmul ? (wmul[ei] || 1) : 1);
+        if (nd < (dist.has(v) ? dist.get(v) : Infinity)) { dist.set(v, nd); prev.set(v, [u, ei]); push(nd, v); }
+      }
+    }
+    if (!dist.has(T)) return null;
+    const nodes = [T], eids = [];
+    for (let u = T; u !== start;) { const [p, ei] = prev.get(u); eids.push(ei); nodes.push(p); u = p; }
+    nodes.reverse(); eids.reverse();
+    return { nodes, eids };
+  }
+
+  function edgeLen(prob, ei) {
+    const m = G.edges.length, La = prob.a.links.length, Lb = prob.b ? prob.b.links.length : 0;
+    if (ei < m) return G.edges[ei].len;
+    if (ei < m + La) return prob.a.links[ei - m].len;
+    if (ei < m + La + Lb) return prob.b.links[ei - m - La].len;
+    return prob.a.direct.len;
+  }
+  function pathGeom(prob, p) {
+    const n = G.nodes.length, m = G.edges.length, La = prob.a.links.length, Lb = prob.b ? prob.b.links.length : 0;
+    const out = [];
+    p.eids.forEach((ei, k) => {
+      const u = p.nodes[k];
+      let pts;
+      if (ei < m) { const e = G.edges[ei]; pts = e.a === u ? e.pts : e.pts.slice().reverse(); }
+      else if (ei < m + La) { pts = prob.a.links[ei - m].pts; }
+      else if (ei < m + La + Lb) { pts = prob.b.links[ei - m - La].pts.slice().reverse(); }
+      else pts = prob.a.direct.pts;
+      if (out.length) pts = pts.slice(1);
+      out.push(...pts);
+    });
+    return out;
+  }
+  const trueLen = (prob, p) => p.eids.reduce((s, ei) => s + edgeLen(prob, ei), 0);
+  function overlap(prob, p, q) {
+    const s = new Set(q.eids); let sh = 0;
+    for (const ei of p.eids) if (s.has(ei)) sh += edgeLen(prob, ei);
+    return sh / Math.min(trueLen(prob, p), trueLen(prob, q));
+  }
+
+  // Yen: k lyhintä silmukatonta reittiä
+  function yen(prob, K) {
+    const first = dijkstra(prob);
+    if (!first) return [];
+    first.len = trueLen(prob, first);
+    const A = [first], B = [];
+    const key = p => p.eids.join(',');
+    const seen = new Set([key(first)]);
+    for (let k = 1; k < K; k++) {
+      const last = A[k - 1];
+      for (let i = 0; i < last.nodes.length - 1; i++) {
+        const rootNodes = last.nodes.slice(0, i + 1), rootE = last.eids.slice(0, i);
+        const banE = new Set();
+        for (const p of A) if (p.nodes.length > i && p.nodes.slice(0, i + 1).every((x, j) => x === rootNodes[j])) banE.add(p.eids[i]);
+        const banN = new Set(rootNodes.slice(0, -1));
+        const rootCost = rootE.reduce((s, ei) => s + edgeLen(prob, ei), 0);
+        const spur = dijkstra(prob, null, banN, banE, { nodes: rootNodes, cost: rootCost });
+        if (!spur) continue;
+        const cand = { nodes: rootNodes.slice(0, -1).concat(spur.nodes), eids: rootE.concat(spur.eids) };
+        const kk = key(cand); if (seen.has(kk)) continue;
+        seen.add(kk); cand.len = trueLen(prob, cand); B.push(cand);
+      }
+      if (!B.length) break;
+      B.sort((x, y) => x.len - y.len);
+      A.push(B.shift());
+    }
+    return A;
+  }
+
+  function routes(from, to, count = 5, maxRatio = 2) {
+    const prob = buildProblem(from, to);
+    if (prob.error) return prob;
+    const ys = yen(prob, 25);
+    if (!ys.length) return { error: 'none' };
+    const best = ys[0], chosen = [best];
+    // toiseksi nopein: lyhin selvästi erilainen
+    const second = ys.slice(1).find(p => overlap(prob, p, best) < 0.9 && p.len <= best.len * maxRatio);
+    if (second) chosen.push(second);
+    // loput: satunnaistetut vaihtoehdot, max 2× nopein
+    const m = G.edges.length + 200;
+    for (const thr of [0.7, 0.8, 0.9]) {
+      for (let t = 0; t < 40 && chosen.length < count; t++) {
+        const wmul = new Float32Array(m);
+        for (let i = 0; i < m; i++) wmul[i] = 1 + Math.random() * 0.6;
+        for (const p of chosen) for (const ei of p.eids) if (ei < m) wmul[ei] *= 1.5 + Math.random() * 2.5;
+        const p = dijkstra(prob, wmul);
+        if (!p) continue;
+        p.len = trueLen(prob, p);
+        if (p.len > best.len * maxRatio) continue;
+        if (chosen.every(q => overlap(prob, p, q) < thr)) chosen.push(p);
+      }
+      if (chosen.length >= count) break;
+    }
+    // jos vieläkin puuttuu, täydennetään Yenin listalta
+    for (const p of ys) { if (chosen.length >= count) break; if (!chosen.includes(p) && p.len <= best.len * maxRatio && chosen.every(q => overlap(prob, p, q) < 0.97)) chosen.push(p); }
+    chosen.sort((x, y) => x.len - y.len);
+    return { start: prob.a.start, list: chosen.map(p => ({ len: p.len, pts: pathGeom(prob, p) })) };
+  }
+
+  return { init, routes, waterSearch, buildProblem, yen, dijkstra, isWater, inArea, hav, toLL, toCell, get graph() { return G; }, MW, MH };
+})();
+if (typeof module !== 'undefined') module.exports = Engine;
+
+</script>
+<script>
 {
 /* ===================== ASETUKSET ===================== */
 const CONFIG = {
-  apiKey: 'AIzaSyB7PIwcvxZWOSpT8w8gGhW7YXn2H-316yM',                       // <-- LIITÄ GOOGLE API -AVAIN TÄHÄN LAINAUSMERKKIEN VÄLIIN
-  origin: { lat: 60.4858, lng: 22.1689, name: 'Raision keskusta' },
-  // Määränpää: jos lat/lng on annettu, niitä käytetään. Muuten haetaan nimellä.
-  destination: { query: 'Ahaistenniemi, Taivassalo, Finland', lat: null, lng: null, name: 'Ahaistenniemi' },
-  maxDetour: 1.8,                   // reitti saa olla enintään 1,8 × lyhimmän reitin pituus
-  routeCount: 4,                    // montako vaihtoehtoa näytetään
-  svSpacing: 400,                   // Street View -tarkistus n. 400 metrin välein
-  svRadius: 60,                     // kuvan pitää löytyä 60 m säteeltä
-  vias: [ // [paikka, "X:n kautta"]
-    ['Masku','Maskun'],['Nousiainen','Nousiaisten'],['Askainen','Askaisten'],['Lemu','Lemun'],
-    ['Mynämäki','Mynämäen'],['Merimasku','Merimaskun'],['Rusko','Ruskon'],['Vahto','Vahdon'],['Naantali','Naantalin']
-  ]
+  apiKey: 'AIzaSyB7PIwcvxZWOSpT8w8gGhW7YXn2H-316yM',             // <-- Google API -avain
+  harbours: [
+    { id: 'raisio', name: 'Raision venesatama', sub: 'Hahdenniemi', lat: 60.46318, lng: 22.11742 },
+    { id: 'turku', name: 'Turun vierasvenesatama', sub: 'Aurajoki', lat: 60.44051, lng: 22.24595 },
+    { id: 'naantali', name: 'Naantalin vierasvenesatama', sub: 'Vanha kaupunki', lat: 60.47048, lng: 22.01364 }
+  ],
+  routeCount: 5,
+  maxRatio: 2,
+  zoomIn: 2               // pysäytyskuva: 2 zoomaustasoa = 4 kertaa lähemmäs
 };
-const CACHE_KEY = 'mm_routes_v1', CACHE_DAYS = 7;
-const SPEEDS = [5, 10, 20, 40, 60, 120];
-const COLORS = ['#0b4f8a', '#e76f51', '#2a9d8f', '#8e5ba8'];
-
-/* ===================== KULKUNEUVOT (ylhäältä päin, keula ylös) ===================== */
-const wheels = (ys, w = 6, h = 13) => ys.map(y => `<rect x="2" y="${y}" width="${w}" height="${h}" rx="2" fill="#1b1b1b"/><rect x="${40 - 2 - w}" y="${y}" width="${w}" height="${h}" rx="2" fill="#1b1b1b"/>`).join('');
-const glass = '#1d2b36';
-const SVGS = {
-  auto: c => `<svg viewBox="0 0 40 80">${wheels([12, 56])}<rect x="5" y="3" width="30" height="74" rx="11" fill="${c}" stroke="#0005" stroke-width="1.5"/><path d="M9 24Q20 17 31 24L29 34H11Z" fill="${glass}"/><rect x="11" y="36" width="18" height="20" rx="3" fill="${c}" stroke="#0003"/><path d="M11 59H29L30 67Q20 71 10 67Z" fill="${glass}"/><rect x="8" y="4" width="6" height="3" rx="1" fill="#fff4b0"/><rect x="26" y="4" width="6" height="3" rx="1" fill="#fff4b0"/></svg>`,
-  farmari: c => `<svg viewBox="0 0 40 80">${wheels([12, 58])}<rect x="5" y="3" width="30" height="75" rx="8" fill="${c}" stroke="#0005" stroke-width="1.5"/><path d="M9 22Q20 16 31 22L29 31H11Z" fill="${glass}"/><rect x="11" y="33" width="18" height="34" rx="2" fill="${c}" stroke="#0003"/><rect x="13" y="36" width="14" height="2" fill="#0004"/><rect x="13" y="62" width="14" height="2" fill="#0004"/><path d="M11 69H29L29 75H11Z" fill="${glass}"/><rect x="8" y="4" width="6" height="3" rx="1" fill="#fff4b0"/><rect x="26" y="4" width="6" height="3" rx="1" fill="#fff4b0"/></svg>`,
-  paku: c => `<svg viewBox="0 0 40 80">${wheels([10, 58])}<rect x="5" y="2" width="30" height="76" rx="6" fill="${c}" stroke="#0006" stroke-width="1.5"/><path d="M8 14Q20 9 32 14L31 22H9Z" fill="${glass}"/><rect x="8" y="25" width="24" height="50" rx="2" fill="${c}" stroke="#0003"/><line x1="20" y1="25" x2="20" y2="75" stroke="#0002"/><rect x="8" y="3" width="6" height="3" rx="1" fill="#fff4b0"/><rect x="26" y="3" width="6" height="3" rx="1" fill="#fff4b0"/></svg>`,
-  kuorma: c => `<svg viewBox="0 0 40 80">${wheels([8, 48, 62], 6, 11)}<rect x="6" y="2" width="28" height="18" rx="4" fill="#d9d9d4" stroke="#0006" stroke-width="1.5"/><path d="M9 6H31V11H9Z" fill="${glass}"/><rect x="4" y="22" width="32" height="56" rx="2" fill="${c}" stroke="#0006" stroke-width="1.5"/><line x1="4" y1="40" x2="36" y2="40" stroke="#0002"/><line x1="4" y1="58" x2="36" y2="58" stroke="#0002"/></svg>`,
-  traktori: c => `<svg viewBox="0 0 40 80"><rect x="7" y="6" width="5" height="12" rx="2" fill="#1b1b1b"/><rect x="28" y="6" width="5" height="12" rx="2" fill="#1b1b1b"/><rect x="0" y="46" width="10" height="26" rx="3" fill="#1b1b1b"/><rect x="30" y="46" width="10" height="26" rx="3" fill="#1b1b1b"/><rect x="13" y="2" width="14" height="38" rx="4" fill="${c}" stroke="#0006" stroke-width="1.5"/><rect x="18" y="8" width="4" height="4" rx="2" fill="#333"/><rect x="9" y="40" width="22" height="34" rx="3" fill="${c}" stroke="#0006" stroke-width="1.5"/><rect x="12" y="44" width="16" height="22" rx="2" fill="#f2f2ee" stroke="#0004"/></svg>`
-};
-const VEHICLES = [
-  { id: 'auto', name: 'Henkilö­auto', svg: SVGS.auto('#c8102e'), vmax: 120 },
-  { id: 'farmari', name: 'Farmari', svg: SVGS.farmari('#2a6bb5'), vmax: 120 },
-  { id: 'paku', name: 'Paketti­auto', svg: SVGS.paku('#f3f3ef'), vmax: 100 },
-  { id: 'kuorma', name: 'Kuorma-auto', svg: SVGS.kuorma('#e9a400'), vmax: 80 },
-  { id: 'traktori', name: 'Traktori', svg: SVGS.traktori('#2f8f3a'), vmax: 40 }
-];
+const SPEEDS = [10, 20, 30, 60, 120, 240];
+const COLORS = ['#c8102e', '#0b4f8a', '#1f9d55', '#e07b00', '#8e44ad'];
+const NAMES = ['Nopein reitti', 'Toiseksi nopein', 'Vaihtoehto 3', 'Vaihtoehto 4', 'Vaihtoehto 5'];
+const CHART_URL = (x, y, z) => `https://julkinen.traficom.fi/rasteripalvelu/wmts/rest/Traficom%3AMerikarttasarjat%20public//WGS84_Pseudo-Mercator/WGS84_Pseudo-Mercator:${z}/${y}/${x}?format=image/png`;
+const BOAT = `<svg viewBox="0 0 40 88"><path d="M20 2C29 14 35 30 35 50V80Q35 86 29 86H11Q5 86 5 80V50C5 30 11 14 20 2Z" fill="#fff" stroke="#1d2b36" stroke-width="2.5"/><path d="M20 12C26 22 29 34 29 48H11C11 34 14 22 20 12Z" fill="#dfe9f2"/><rect x="10" y="46" width="20" height="18" rx="3" fill="#1d2b36"/><rect x="12" y="48" width="16" height="6" rx="1.5" fill="#8fc1e8"/><rect x="9" y="70" width="22" height="10" rx="2" fill="#c8102e"/><path d="M5 60H35" stroke="#0b4f8a" stroke-width="3"/></svg>`;
 
 /* ===================== APUFUNKTIOT ===================== */
 const $ = id => document.getElementById(id);
-const fmtKm = m => (m / 1000).toLocaleString('fi-FI', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-const R = 6371000, rad = d => d * Math.PI / 180, deg = r => r * 180 / Math.PI;
-function hav(a, b) {
-  const dLat = rad(b.lat - a.lat), dLng = rad(b.lng - a.lng);
-  const s = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLng / 2) ** 2;
-  return 2 * R * Math.asin(Math.sqrt(s));
-}
+const fmt1 = v => v.toLocaleString('fi-FI', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const fmtKm = m => fmt1(m / 1000);
+const fmtNm = m => fmt1(m / 1852);
+const fmtHM = sec => { const m = Math.round(sec / 60); return Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0'); };
+const rad = d => d * Math.PI / 180, deg = r => r * 180 / Math.PI;
 function bearing(a, b) {
   const y = Math.sin(rad(b.lng - a.lng)) * Math.cos(rad(b.lat));
   const x = Math.cos(rad(a.lat)) * Math.sin(rad(b.lat)) - Math.sin(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.cos(rad(b.lng - a.lng));
   return (deg(Math.atan2(y, x)) + 360) % 360;
 }
-const num = v => typeof v === 'function' ? v() : v;
-const toLL = p => ({ lat: +(+num(p.lat)).toFixed(6), lng: +(+num(p.lng)).toFixed(6) });
-function withCum(path) {
-  const cum = [0];
-  for (let i = 1; i < path.length; i++) cum.push(cum[i - 1] + hav(path[i - 1], path[i]));
-  return cum;
-}
-function pointAt(route, d) {
-  const { path, cum } = route;
-  d = Math.max(0, Math.min(d, cum[cum.length - 1]));
+function withCum(pts) { const c = [0]; for (let i = 1; i < pts.length; i++) c.push(c[i - 1] + Engine.hav(pts[i - 1], pts[i])); return c; }
+function pointAt(r, d) {
+  const { pts, cum } = r; d = Math.max(0, Math.min(d, cum[cum.length - 1]));
   let lo = 0, hi = cum.length - 1;
   while (hi - lo > 1) { const m = (lo + hi) >> 1; if (cum[m] <= d) lo = m; else hi = m; }
-  const seg = cum[hi] - cum[lo], t = seg ? (d - cum[lo]) / seg : 0;
-  return { lat: path[lo].lat + (path[hi].lat - path[lo].lat) * t, lng: path[lo].lng + (path[hi].lng - path[lo].lng) * t };
+  const s = cum[hi] - cum[lo], t = s ? (d - cum[lo]) / s : 0;
+  return { lat: pts[lo].lat + (pts[hi].lat - pts[lo].lat) * t, lng: pts[lo].lng + (pts[hi].lng - pts[lo].lng) * t };
 }
-function sampleEvery(route, step) {
-  const total = route.cum[route.cum.length - 1], out = [];
-  for (let d = 0; d < total; d += step) out.push(pointAt(route, d));
-  out.push(pointAt(route, total));
-  return out;
-}
-// Palaako reitti samaa tietä takaisin (esim. käynti kylän keskustassa ja takaisin)?
-function hasUturn(route) {
-  const pts = sampleEvery(route, 100);
-  for (let i = 0; i < pts.length; i++)
-    for (let j = i + 5; j < pts.length; j++)
-      if (hav(pts[i], pts[j]) < 35) return true;
-  return false;
-}
-function similar(a, b) {
-  for (let f = 0.1; f < 0.95; f += 0.1)
-    if (hav(pointAt(a, a.dist * f), pointAt(b, b.dist * f)) > 700) return false;
-  return true;
-}
-function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));[a[i], a[j]] = [a[j], a[i]]; } return a; }
-const status = (t, frac) => { $('status').textContent = t; $('bar').hidden = frac == null; if (frac != null) $('bar').firstElementChild.style.width = Math.round(frac * 100) + '%'; };
-function fail(msg) { $('keybox').hidden = true; $('pick').hidden = false; status(msg); $('bar').hidden = true; $('resetkey').hidden = false; }
+const status = t => { $('status').textContent = t; $('status').hidden = !t; };
+const hint = t => { $('hint').textContent = t || ''; $('hint').hidden = !t; };
+function fail(msg) { $('keybox').hidden = true; $('pick').hidden = false; status(msg); }
+const kmh = () => Math.max(1, Math.min(120, parseFloat(String($('kmh').value).replace(',', '.')) || 30));
 
 /* ===================== TILA ===================== */
-let map, RouteCls, SVS, SVPano, SVSource, SVPref, pano, car, carEl;
-let candidates = [], shown = [], lines = [], chosen = 0, vehicle = VEHICLES[0];
-let state = 'pick', paused = false, follow = true, dist = 0, simSec = 0, last = null, raf = 0, active = null;
-let speedIdx = 2;
-const destLL = () => CONFIG.destination.lat != null ? { lat: CONFIG.destination.lat, lng: CONFIG.destination.lng } : CONFIG.destination.query;
+let map, satMap, satBoat, Html, boat, chartLayer, layer = 'chart';
+let harbour = null, dest = null, routes = [], lines = [], chosen = 0, pins = {};
+let state = 'pick', paused = false, follow = true, dist = 0, simSec = 0, last = null, raf = 0, active = null, speedIdx = 2;
+let dataReady = false;
 
 /* ===================== KÄYNNISTYS ===================== */
-$('vehicles').innerHTML = VEHICLES.map((v, i) => `<button type="button" data-i="${i}" aria-pressed="${i === 0}">${v.svg}<span>${v.name}</span></button>`).join('');
-$('vehicles').addEventListener('click', e => {
-  const b = e.target.closest('button'); if (!b) return;
-  vehicle = VEHICLES[+b.dataset.i];
-  for (const x of $('vehicles').children) x.setAttribute('aria-pressed', x === b);
-  $('vnote').textContent = vehicle.vmax < 60 ? `${vehicle.name} ajaa enintään ${vehicle.vmax} km/h, joten matka kestää pidempään.` : '';
-  renderRoutes();
-});
+$('harbours').innerHTML = CONFIG.harbours.map((h, i) => `<button type="button" data-i="${i}" aria-pressed="false"><span>${h.name}</span><small>${h.sub}</small></button>`).join('');
+const updKn = () => { $('kn').textContent = fmt1(kmh() / 1.852) + ' solmua'; if (routes.length) renderRoutes(); };
+$('kmh').addEventListener('input', updKn); updKn();
 
-let KEY = CONFIG.apiKey;
+let KEY = CONFIG.apiKey.startsWith('/*') ? '' : CONFIG.apiKey;
 try { KEY = KEY || localStorage.getItem('mm_key') || ''; } catch (e) { }
 if (KEY) { $('pick').hidden = false; loadMaps(KEY); } else $('keybox').hidden = false;
-
 $('keyform').addEventListener('submit', e => {
-  e.preventDefault();
-  const k = $('keyin').value.trim(); if (!k) return;
-  try { localStorage.setItem('mm_key', k); } catch (e) { }
-  location.reload();
+  e.preventDefault(); const k = $('keyin').value.trim(); if (!k) return;
+  try { localStorage.setItem('mm_key', k); } catch (e) { } location.reload();
 });
-$('resetkey').addEventListener('click', () => { try { localStorage.removeItem('mm_key'); } catch (e) { } location.reload(); });
 
 function loadMaps(key) {
-  window.gm_authFailure = () => fail('Google hylkäsi API-avaimen. Tarkista avain, että Maps JavaScript API ja Routes API ovat käytössä ja että avaimen osoiterajaus sallii tämän sivun.');
-  window.__mmInit = () => init().catch(err => { console.error(err); fail('Jokin meni pieleen: ' + (err && err.message || err)); });
+  window.gm_authFailure = () => fail('Google hylkäsi API-avaimen. Tarkista avain ja sen osoiterajaus.');
+  window.__smInit = () => init().catch(err => { console.error(err); fail('Jokin meni pieleen: ' + (err && err.message || err)); });
   const s = document.createElement('script');
-  s.src = 'https://maps.googleapis.com/maps/api/js?key=' + encodeURIComponent(key) + '&v=weekly&language=fi&region=FI&loading=async&callback=__mmInit';
-  s.async = true;
-  s.onerror = () => fail('Google Mapsin lataus epäonnistui. Tarkista nettiyhteys.');
+  s.src = 'https://maps.googleapis.com/maps/api/js?key=' + encodeURIComponent(key) + '&v=weekly&language=fi&region=FI&loading=async&callback=__smInit';
+  s.async = true; s.onerror = () => fail('Google Mapsin lataus epäonnistui. Tarkista nettiyhteys.');
   document.head.append(s);
 }
 
 async function init() {
-  const { Map } = await google.maps.importLibrary('maps');
-  const sv = await google.maps.importLibrary('streetView');
-  const routes = await google.maps.importLibrary('routes');
-  RouteCls = routes.Route; SVS = new sv.StreetViewService(); SVPano = sv.StreetViewPanorama; SVSource = sv.StreetViewSource; SVPref = sv.StreetViewPreference;
-  map = new Map($('map'), { center: CONFIG.origin, zoom: 10, mapTypeId: 'roadmap', streetViewControl: false, fullscreenControl: false, mapTypeControl: false, clickableIcons: false, gestureHandling: 'greedy' });
-  map.addListener('dragstart', () => { if (state === 'drive') { follow = false; $('followbtn').hidden = false; } });
+  const { Map, ImageMapType } = await google.maps.importLibrary('maps');
+  map = new Map($('map'), { center: { lat: 60.33, lng: 21.85 }, zoom: 10, mapTypeId: 'roadmap', streetViewControl: false, fullscreenControl: false, mapTypeControl: false, clickableIcons: false, gestureHandling: 'greedy', draggableCursor: 'crosshair' });
+  chartLayer = new ImageMapType({
+    getTileUrl: (c, z) => { const n = 2 ** z; if (c.y < 0 || c.y >= n) return null; return CHART_URL(((c.x % n) + n) % n, c.y, z); },
+    tileSize: new google.maps.Size(256, 256), maxZoom: 18, name: 'Merikartta'
+  });
+  setLayer('chart');
   makeOverlays();
-  $('resetkey').hidden = false;
-  await planRoutes(false);
+  map.addListener('click', e => onMapClick(e.latLng));
+  map.addListener('dragstart', () => { if (state === 'drive') { follow = false; $('followbtn').hidden = false; } });
+  CONFIG.harbours.forEach(h => { pins[h.id] = pin(h, h.name.replace('vierasvenesatama', 'vierassatama'), ''); });
+  status('Ladataan vesiväyliä…');
+  const [g, m] = await Promise.all([
+    fetch('vaylat.json').then(r => { if (!r.ok) throw new Error('vaylat.json puuttuu'); return r.json(); }),
+    fetch('mask.bin').then(r => { if (!r.ok) throw new Error('mask.bin puuttuu'); return r.arrayBuffer(); })
+  ]);
+  Engine.init(m, g);
+  dataReady = true;
+  status('');
+  hint('Valitse ensin lähtösatama');
 }
+
+/* ===================== KARTTATASOT ===================== */
+function setLayer(l) {
+  layer = l;
+  for (const b of $('layers').children) b.setAttribute('aria-pressed', b.dataset.l === l);
+  map.overlayMapTypes.clear();
+  map.setMapTypeId(l === 'satellite' ? 'hybrid' : 'roadmap');
+  if (l === 'chart') map.overlayMapTypes.push(chartLayer);
+  $('credit').hidden = l !== 'chart';
+}
+$('layers').addEventListener('click', e => { const b = e.target.closest('button'); if (b && map) setLayer(b.dataset.l); });
 
 /* ===================== KARTTAKUVAKKEET ===================== */
-let Pin;
 function makeOverlays() {
-  class Html extends google.maps.OverlayView {
-    constructor(el) { super(); this.el = el; this.p = null; this.h = 0; }
-    onAdd() { this.getPanes().floatPane.append(this.el); }
-    onRemove() { this.el.remove(); }
+  Html = class extends google.maps.OverlayView {
+    constructor(el, kind) { super(); this._el = el; this._kind = kind; this._pos = null; this._hd = 0; }
+    onAdd() { this.getPanes().floatPane.append(this._el); this.draw(); }
+    onRemove() { this._el.remove(); }
     draw() {
-      if (!this.p || !this.getProjection()) return;
-      const px = this.getProjection().fromLatLngToDivPixel(new google.maps.LatLng(this.p.lat, this.p.lng));
+      const pr = this.getProjection();
+      if (!this._pos || !pr) return;
+      const px = pr.fromLatLngToDivPixel(new google.maps.LatLng(this._pos.lat, this._pos.lng));
       if (!px) return;
-      this.el.style.transform = this.el.classList.contains('car')
-        ? `translate(${px.x}px,${px.y}px) translate(-50%,-50%) rotate(${this.h}deg)`
-        : `translate(${px.x}px,${px.y}px) translate(-50%,-100%)`;
+      this._el.style.transform = this._kind === 'boat'
+        ? `translate(${px.x}px,${px.y}px) translate(-50%,-50%) rotate(${this._hd}deg)`
+        : `translate(${px.x}px,${px.y}px) translate(-50%,calc(-100% - 8px))`;
     }
-    set(p, h = 0) { this.p = p; this.h = h; this.draw(); }
-  }
-  Pin = Html;
-  carEl = document.createElement('div'); carEl.className = 'car';
-  car = new Html(carEl);
-}
-let pins = [];
-function showPins(route) {
-  pins.forEach(p => p.setMap(null));
-  const a = document.createElement('div'); a.className = 'pin'; a.textContent = CONFIG.origin.name;
-  const b = document.createElement('div'); b.className = 'pin end'; b.textContent = CONFIG.destination.name;
-  const pa = new Pin(a), pb = new Pin(b);
-  pa.set(route.path[0]); pb.set(route.path[route.path.length - 1]);
-  pa.setMap(map); pb.setMap(map); pins = [pa, pb];
-}
-
-/* ===================== REITIT ===================== */
-async function compute(via) {
-  const req = { origin: { lat: CONFIG.origin.lat, lng: CONFIG.origin.lng }, destination: destLL(), travelMode: 'DRIVING', fields: ['path', 'distanceMeters', 'durationMillis'] };
-  if (via) req.intermediates = [{ location: via + ', Finland' }]; else req.computeAlternativeRoutes = true;
-  let res;
-  try { res = await RouteCls.computeRoutes({ ...req, routeModifiers: { avoidFerries: true } }); }
-  catch (e) { res = await RouteCls.computeRoutes(req); }
-  return (res.routes || []).filter(r => r.path && r.path.length > 1).map(r => {
-    const path = r.path.map(toLL);
-    return { path, dist: r.distanceMeters, dur: r.durationMillis };
-  });
-}
-
-async function svCheck(route) {
-  const pts = sampleEvery(route, CONFIG.svSpacing);
-  let i = 0, miss = 0, done = 0;
-  const one = async p => {
-    for (let t = 0; t < 2; t++) {
-      try { await SVS.getPanorama({ location: p, radius: CONFIG.svRadius, source: SVSource.OUTDOOR }); return true; }
-      catch (e) { if (String(e && (e.code || e.message)).includes('ZERO_RESULTS')) return false; await new Promise(r => setTimeout(r, 400)); }
-    }
-    return false;
+    place(p, h = 0) { this._pos = p; this._hd = h; this.draw(); }
   };
-  const worker = async () => { while (i < pts.length && miss <= 3) { const ok = await one(pts[i++]); if (!ok) miss++; done++; } };
-  await Promise.all(Array.from({ length: 6 }, worker));
-  return miss;
+  const el = document.createElement('div'); el.className = 'boat'; el.innerHTML = BOAT;
+  boat = new Html(el, 'boat');
+}
+function pin(p, text, cls) {
+  const el = document.createElement('div'); el.className = 'pin ' + cls; el.textContent = text;
+  const o = new Html(el, 'pin'); o.place(p); o.setMap(map); return o;
 }
 
-async function buildCandidates() {
-  const jobs = [null, ...CONFIG.vias];
-  let raw = [];
-  for (let k = 0; k < jobs.length; k++) {
-    const v = jobs[k];
-    status(`Haetaan reittivaihtoehtoja… ${k + 1}/${jobs.length}`, k / jobs.length);
-    try {
-      const rs = await compute(v && v[0]);
-      rs.forEach((r, i) => raw.push({ ...r, via: v ? v[1] : null, alt: v ? 0 : i }));
-    } catch (e) { console.warn('Reitti epäonnistui', v, e); }
-  }
-  if (!raw.length) throw new Error('Reittejä ei löytynyt. Tarkista että Routes API on otettu käyttöön.');
-  raw.forEach(r => r.cum = withCum(r.path));
-  const min = Math.min(...raw.map(r => r.dist));
-  raw = raw.filter(r => r.dist <= min * CONFIG.maxDetour && !hasUturn(r)).sort((a, b) => a.dist - b.dist);
-  const uniq = [];
-  for (const r of raw) if (!uniq.some(u => similar(u, r))) uniq.push(r);
-  for (let k = 0; k < uniq.length; k++) {
-    status(`Tarkistetaan Street View -kuvat reitin varrelta… ${k + 1}/${uniq.length}`, k / uniq.length);
-    uniq[k].miss = await svCheck(uniq[k]);
-  }
-  uniq.forEach(r => r.ratio = r.dist / min);
-  return uniq.map(({ cum, ...r }) => r);
+/* ===================== LÄHTÖ JA KOHDE ===================== */
+$('harbours').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || state !== 'pick') return;
+  harbour = CONFIG.harbours[+b.dataset.i];
+  for (const x of $('harbours').children) x.setAttribute('aria-pressed', x === b);
+  if (map) { map.panTo(harbour); if (map.getZoom() < 11) map.setZoom(11); }
+  if (dest) computeRoutes(); else hint('Napauta karttaa: minne ajetaan?');
+});
+
+function onMapClick(ll) {
+  if (state !== 'pick') return;
+  if (!harbour) { hint('Valitse ensin lähtösatama vasemmalta tai alta'); return; }
+  if (!dataReady) { hint('Vesiväylät latautuvat vielä…'); return; }
+  const p = { lat: ll.lat(), lng: ll.lng() };
+  if (!Engine.inArea(p.lat, p.lng)) { hint('Kohde on kartta-alueen ulkopuolella – valitse Turun saaristosta'); return; }
+  dest = p;
+  if (pins.dest) pins.dest.setMap(null);
+  pins.dest = pin(p, 'Kohde', 'end');
+  computeRoutes();
 }
 
-async function planRoutes(forceNew) {
-  $('go').disabled = true; $('routes').innerHTML = ''; $('rnote').textContent = ''; $('reroll').hidden = true;
-  let cached = null;
-  if (!forceNew || !candidates.length) {
-    try { const c = JSON.parse(localStorage.getItem(CACHE_KEY)); if (c && Date.now() - c.t < CACHE_DAYS * 864e5 && JSON.stringify(c.cfg) === cfgSig()) cached = c.list; } catch (e) { }
-    candidates = cached || await buildCandidates();
-    candidates.forEach(r => r.cum = withCum(r.path));
-    if (!cached) try { localStorage.setItem(CACHE_KEY, JSON.stringify({ t: Date.now(), cfg: JSON.parse(cfgSig()), list: candidates.map(({ cum, ...r }) => r) })); } catch (e) { }
-  }
-  const ok = candidates.filter(r => r.miss === 0);
-  let pool, note = '';
-  if (ok.length) pool = shuffle(ok.slice()).slice(0, CONFIG.routeCount);
-  else { pool = candidates.slice().sort((a, b) => a.miss - b.miss).slice(0, CONFIG.routeCount); note = 'Yhdeltäkään reitiltä ei löytynyt Street View -kuvaa aivan joka kohdasta, joten näytetään parhaat.'; }
-  if (ok.length && ok.length < CONFIG.routeCount) note = `Ehdot täyttäviä reittejä löytyi ${ok.length}.`;
-  shown = pool.sort((a, b) => a.dist - b.dist);
-  chosen = 0;
-  status(shown.length > 1 ? 'Valitse yksi reitti, joko listalta tai kartalta.' : '', null);
-  $('rnote').textContent = note;
-  $('reroll').hidden = candidates.filter(r => r.miss === 0).length <= CONFIG.routeCount;
-  drawLines(); renderRoutes(); showPins(shown[0]);
-  const bounds = new google.maps.LatLngBounds();
-  shown.forEach(r => r.path.forEach(p => bounds.extend(p)));
-  map.fitBounds(bounds, 40);
-  $('go').disabled = !shown.length;
+function computeRoutes() {
+  hint('Lasketaan reittejä…');
+  $('go').disabled = true;
+  setTimeout(() => {
+    let res;
+    try { res = Engine.routes(harbour, dest, CONFIG.routeCount, CONFIG.maxRatio); } catch (e) { console.error(e); res = { error: 'x' }; }
+    if (res.error) {
+      clearRoutes();
+      hint(res.error === 'end' ? 'Kohde on maalla tai suljetussa vedessä – napauta vesialuetta' : 'Reittiä ei löytynyt – kokeile toista kohdetta');
+      return;
+    }
+    hint('');
+    routes = res.list.map(r => ({ ...r, cum: withCum(r.pts) }));
+    routes.forEach(r => r.len = r.cum[r.cum.length - 1]);
+    chosen = 0;
+    drawLines(); renderRoutes();
+    const b = new google.maps.LatLngBounds(); routes.forEach(r => r.pts.forEach(p => b.extend(p)));
+    map.fitBounds(b, 50);
+    $('go').disabled = false;
+    $('destnote').textContent = 'Valitse reitti listalta tai kartalta. Voit myös napauttaa uuden kohteen.';
+  }, 30);
 }
-const cfgSig = () => JSON.stringify({ o: CONFIG.origin, d: CONFIG.destination, x: CONFIG.maxDetour, v: CONFIG.vias, s: CONFIG.svSpacing, r: CONFIG.svRadius });
-
-function routeName(r) { return r.via ? `${r.via} kautta` : r.alt === 0 ? 'Googlen suosittelema' : `Googlen vaihtoehto ${r.alt}`; }
-function realSpeed(r) { return Math.min(r.dist / (r.dur / 1000), vehicle.vmax / 3.6); }
-function renderRoutes() {
-  if (!shown.length) return;
-  $('routes').innerHTML = shown.map((r, i) => {
-    const min = Math.round(r.dist / realSpeed(r) / 60);
-    const extra = Math.round((r.ratio - 1) * 100);
-    return `<button type="button" data-i="${i}" aria-pressed="${i === chosen}"><span class="sw" style="background:${COLORS[i]}"></span><span class="rn">${routeName(r)}</span><span class="rk">${fmtKm(r.dist)} km</span><span class="rd">noin ${min} min ajoa${extra > 0 ? ` · ${extra} % pidempi kuin lyhin` : ' · lyhin'}</span></button>`;
-  }).join('');
-}
-$('routes').addEventListener('click', e => { const b = e.target.closest('button'); if (b) select(+b.dataset.i); });
-function select(i) { chosen = i; renderRoutes(); styleLines(); }
+function clearRoutes() { lines.forEach(l => l.setMap(null)); lines = []; routes = []; $('routes').innerHTML = ''; }
 function drawLines() {
   lines.forEach(l => l.setMap(null));
-  lines = shown.map((r, i) => {
-    const l = new google.maps.Polyline({ path: r.path, strokeColor: COLORS[i], strokeWeight: 5, strokeOpacity: .9, map });
+  lines = routes.map((r, i) => {
+    const l = new google.maps.Polyline({ path: r.pts, strokeColor: COLORS[i], strokeWeight: 5, map, clickable: true });
     l.addListener('click', () => { if (state === 'pick') select(i); });
     return l;
   });
   styleLines();
 }
-function styleLines() {
-  lines.forEach((l, i) => l.setOptions({ strokeWeight: i === chosen ? 7 : 4, strokeOpacity: i === chosen ? .95 : .45, zIndex: i === chosen ? 2 : 1 }));
+function styleLines() { lines.forEach((l, i) => l.setOptions({ strokeWeight: i === chosen ? 7 : 4, strokeOpacity: i === chosen ? .95 : .5, zIndex: i === chosen ? 5 : 1 })); }
+function renderRoutes() {
+  const best = routes[0] ? routes[0].len : 1, v = kmh() / 3.6;
+  $('routes').innerHTML = routes.map((r, i) => {
+    const extra = Math.round((r.len / best - 1) * 100);
+    return `<button type="button" data-i="${i}" aria-pressed="${i === chosen}"><span class="sw" style="background:${COLORS[i]}"></span><span class="rn">${NAMES[i]}</span><span class="rk">${fmtKm(r.len)} km</span><span class="rd">${fmtNm(r.len)} mpk · ${fmtHM(r.len / v)} h${i ? ` · +${extra} %` : ''}</span></button>`;
+  }).join('');
 }
-$('reroll').addEventListener('click', () => planRoutes(true));
+$('routes').addEventListener('click', e => { const b = e.target.closest('button'); if (b) select(+b.dataset.i); });
+function select(i) { chosen = i; renderRoutes(); styleLines(); }
 
 /* ===================== AJO ===================== */
 $('go').addEventListener('click', start);
 function start() {
-  active = shown[chosen];
+  active = routes[chosen];
   lines.forEach((l, i) => l.setMap(i === chosen ? map : null));
-  carEl.innerHTML = vehicle.svg;
   dist = 0; simSec = 0; paused = false; follow = true; last = null; state = 'drive';
-  car.setMap(map); place();
+  boat.setMap(map); place();
   map.setZoom(14);
+  hint('');
   $('pick').hidden = true; $('drive').hidden = false; $('arrive').hidden = true;
-  $('dvia').textContent = `${vehicle.name.replace('­', '')} · ${routeName(active)} · ${fmtKm(active.dist)} km`;
-  stats();
-  raf = requestAnimationFrame(tick);
+  $('dvia').textContent = `${harbour.name} → kohde · ${NAMES[chosen].toLowerCase()} · ${fmtKm(active.len)} km · ${fmt1(kmh() / 1.852)} solmua`;
+  stats(); raf = requestAnimationFrame(tick);
 }
-function headingAt(d) { return bearing(pointAt(active, d - 20), pointAt(active, d + 20)); }
-function place() {
-  const p = pointAt(active, dist);
-  car.set(p, headingAt(dist));
-  if (follow) map.setCenter(p);
-}
-function stats() {
-  $('sDone').textContent = fmtKm(dist);
-  $('sLeft').textContent = fmtKm(active.dist - dist);
-  $('sTime').textContent = Math.floor(simSec / 60);
-}
+const headingAt = d => bearing(pointAt(active, d - 25), pointAt(active, d + 25));
+function place() { const p = pointAt(active, dist); boat.place(p, headingAt(dist)); if (follow) map.setCenter(p); }
+function stats() { $('sDone').textContent = fmtKm(dist); $('sLeft').textContent = fmtKm(active.len - dist); $('sTime').textContent = fmtHM(simSec); }
 function tick(t) {
   if (state !== 'drive' || paused) { last = null; return; }
-  const dt = last == null ? 0 : Math.min((t - last) / 1000, 0.1);
-  last = t;
+  const dt = last == null ? 0 : Math.min((t - last) / 1000, 0.1); last = t;
   const k = SPEEDS[speedIdx];
-  dist += realSpeed(active) * k * dt; simSec += dt * k;
-  if (dist >= active.dist) { dist = active.dist; place(); stats(); arrive(); return; }
-  place(); stats();
-  raf = requestAnimationFrame(tick);
+  dist += kmh() / 3.6 * k * dt; simSec += dt * k;
+  if (dist >= active.len) { dist = active.len; place(); stats(); arrive(); return; }
+  place(); stats(); raf = requestAnimationFrame(tick);
 }
 $('speed').addEventListener('input', e => { speedIdx = +e.target.value; $('speedout').textContent = SPEEDS[speedIdx] + '×'; });
 $('followbtn').addEventListener('click', () => { follow = true; $('followbtn').hidden = true; place(); });
@@ -474,47 +691,36 @@ $('stop').addEventListener('click', stopHere);
 function stopHere() {
   if (state !== 'drive' || paused) return;
   paused = true; cancelAnimationFrame(raf);
-  const p = pointAt(active, dist);
-  openSV(p, headingAt(dist), 'Pysähdyit tähän', `${fmtKm(dist)} km Raisiosta ·${fmtKm(active.dist - dist)} km perille`);
+  showSat(pointAt(active, dist), headingAt(dist), 'Pysähdyit tähän', `${fmtKm(dist)} km lähdöstä · ${fmtKm(active.len - dist)} km perille · matka-aika ${fmtHM(simSec)} h`);
 }
-function resume() {
-  $('modal').hidden = true;
-  if (state === 'drive' && paused) { paused = false; last = null; raf = requestAnimationFrame(tick); }
-}
+function resume() { $('modal').hidden = true; if (state === 'drive' && paused) { paused = false; last = null; raf = requestAnimationFrame(tick); } }
 $('abort').addEventListener('click', () => { state = 'pick'; cancelAnimationFrame(raf); toPick(); });
 function arrive() {
   state = 'arrive';
   $('drive').hidden = true; $('arrive').hidden = false;
-  $('atext').textContent = `${vehicle.name.replace('­', '')} ajoi ${fmtKm(active.dist)} km reittiä ${routeName(active)}. Oikeassa ajassa matka olisi kestänyt noin ${Math.round(simSec / 60)} minuuttia.`;
-  openSV(pointAt(active, active.dist), headingAt(active.dist - 25), 'Perillä!', `${CONFIG.destination.name}, ${fmtKm(active.dist)} km ajettu`);
+  $('atext').textContent = `Ajoit ${fmtKm(active.len)} km (${fmtNm(active.len)} mpk) nopeudella ${fmt1(kmh() / 1.852)} solmua. Matka kesti ${fmtHM(simSec)} tuntia.`;
+  showSat(pointAt(active, active.len), headingAt(active.len - 30), 'Perillä!', `${fmtKm(active.len)} km ajettu`);
 }
 $('again').addEventListener('click', () => { state = 'pick'; toPick(); });
 function toPick() {
-  car.setMap(null); $('followbtn').hidden = true;
+  boat.setMap(null); $('followbtn').hidden = true;
   $('drive').hidden = true; $('arrive').hidden = true; $('pick').hidden = false;
-  planRoutes(true);
+  lines.forEach(l => l.setMap(map)); styleLines();
+  const b = new google.maps.LatLngBounds(); routes.forEach(r => r.pts.forEach(p => b.extend(p))); map.fitBounds(b, 50);
 }
 
-/* ===================== STREET VIEW ===================== */
-async function openSV(p, h, title, info) {
+/* ===================== SATELLIITTIKUVA ===================== */
+function showSat(p, h, title, info) {
   $('modal').hidden = false;
   $('svtitle').textContent = title; $('svinfo').textContent = info;
   $('svgo').textContent = state === 'drive' ? 'Jatka matkaa' : 'Sulje';
-  $('svlink').href = `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${p.lat.toFixed(6)},${p.lng.toFixed(6)}&heading=${Math.round(h)}`;
-  const msg = $('svmsg'); msg.hidden = false; msg.textContent = 'Haetaan Street View -kuvaa…';
-  if (pano) pano.setVisible(false);
-  let data = null;
-  for (const r of [50, 150, 400]) {
-    try { data = (await SVS.getPanorama({ location: p, radius: r, source: SVSource.OUTDOOR, preference: SVPref.NEAREST })).data; break; } catch (e) { }
-  }
-  if (!data) { msg.textContent = 'Tästä kohdasta ei valitettavasti löytynyt Street View -kuvaa.'; return; }
-  if (!pano) pano = new SVPano($('pano'), { addressControl: false, fullscreenControl: false, motionTracking: false, motionTrackingControl: false, showRoadLabels: true, linksControl: true });
-  pano.setPano(data.location.pano);
-  pano.setPov({ heading: h, pitch: 0 });
-  pano.setZoom(0);
-  pano.setVisible(true);
-  msg.hidden = true;
-  if (data.imageDate) $('svinfo').textContent = info + ` · kuva otettu ${data.imageDate.split('-').reverse().join('/')}`;
+  const z = Math.min(20, map.getZoom() + CONFIG.zoomIn);
+  if (!satMap) {
+    satMap = new google.maps.Map($('sat'), { center: p, zoom: z, mapTypeId: 'satellite', disableDefaultUI: true, zoomControl: true, gestureHandling: 'greedy', tilt: 0 });
+    const el = document.createElement('div'); el.className = 'boat'; el.innerHTML = BOAT;
+    satBoat = new Html(el, 'boat'); satBoat.setMap(satMap);
+  } else { satMap.setZoom(z); satMap.setCenter(p); }
+  satBoat.place(p, h);
 }
 $('svgo').addEventListener('click', resume);
 document.addEventListener('keydown', e => {
