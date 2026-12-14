@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Saaristoralli</title>
-<meta name="claude:search" content="Saaristoralli on selaimessa toimiva 3D-venepeli, jossa ajetaan moottoriveneellä oikean Turun saariston saarten välissä. Pelaaja valitsee lähtösataman ja reitin, ohjaa venettä WASD-näppäimillä tai kosketusnapeilla, ajaa kaksi välietappia ja maaliin mahdollisimman nopeasti. Mukana ajanotto, ennätykset, haamuvene, minikartta ja rangaistus karilleajosta.">
+<meta name="claude:search" content="Saaristoralli on selaimessa toimiva venekilpailupeli Turun saariston ilmakuvan päällä ylhäältä kuvattuna. Pelaaja valitsee lähtösataman, reitin ja yhden kymmenestä veneestä ja kisaa neljää tietokoneen ohjaamaa kilpailijaa vastaan kahden välietapin kautta maaliin. Mukana ajanotto, sijoitus, varoitus karista, haamuvene ja minikartta.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{--sea:#0b4f8a;--sea2:#e2edf7;--ink:#10212f;--accent:#ffcc00;--stop:#c8102e;color-scheme:light}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%;overflow:hidden;background:#a9cbe6;font:16px/1.45 Barlow,system-ui,sans-serif;color:var(--ink);-webkit-user-select:none;user-select:none;touch-action:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#2d4a5c;font:16px/1.45 Barlow,system-ui,sans-serif;color:var(--ink);-webkit-user-select:none;user-select:none;touch-action:none}
 h1,h2,.num{font-family:"Barlow Semi Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;margin:0}
 button{font:inherit;color:inherit;cursor:pointer;min-height:44px;border-radius:12px;border:0}
 button:focus-visible{outline:3px solid #4a9be0;outline-offset:2px}
@@ -35,7 +35,7 @@ button:focus-visible{outline:3px solid #4a9be0;outline-offset:2px}
 #prog .dots i{flex:1;height:8px;border-radius:4px;background:#ffffff40}
 #prog .dots i.on{background:var(--accent)}
 #prog .t{font-size:13px;opacity:.85}
-#prog .n{font-size:22px}
+#prog .n{font-size:22px;display:flex;justify-content:space-between;gap:12px}
 #mini{position:fixed;top:10px;right:10px;width:min(34vw,170px);height:min(34vw,170px);border-radius:14px;border:3px solid #0b2c4bd9;background:#2f78b8}
 #speedo{position:fixed;left:10px;bottom:10px;font-size:30px;min-width:110px}
 #speedo small{font:600 13px Barlow,sans-serif;opacity:.85}
@@ -49,13 +49,16 @@ button:focus-visible{outline:3px solid #4a9be0;outline-offset:2px}
 #touch button.on{transform:scale(.93);filter:brightness(1.15)}
 body.touch #speedo{bottom:170px}
 #attr{position:fixed;right:8px;bottom:6px;z-index:3;font:11px/1.3 Barlow,sans-serif;color:#fff;text-shadow:0 1px 2px #000;text-align:end;pointer-events:none;max-width:60vw}
-#attr b{font:700 13px Barlow,sans-serif}
 body.touch #attr{bottom:160px}
-@media (max-width:600px){#timer{font-size:26px;padding:2px 12px}#prog{top:58px;max-width:52vw;padding:6px 10px}#prog .n{font-size:18px}}
+#vign{position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 90px 30px #ff1a1a;opacity:0;transition:opacity .12s}
+#warn{position:fixed;left:50%;top:84px;transform:translateX(-50%);background:var(--stop);color:#fff;font:700 18px "Barlow Semi Condensed",sans-serif;padding:6px 14px;border-radius:10px;letter-spacing:.04em;pointer-events:none}
+@media (max-width:600px){#timer{font-size:26px;padding:2px 12px}#prog{top:58px;max-width:52vw;padding:6px 10px}#prog .n{font-size:18px}#warn{top:auto;bottom:250px}}
 </style>
+<div id="vign"></div>
 <div class="hud" id="hud" hidden>
-  <div id="prog" class="panel"><div class="t" id="progT">Etappi</div><div class="n num" id="progN">0/3</div><div class="dots"><i></i><i></i><i></i></div></div>
+  <div id="prog" class="panel"><div class="t" id="progT">Etappi</div><div class="n num"><span id="progN">0/3</span><span id="posN">1./5</span></div><div class="dots"><i></i><i></i><i></i></div></div>
   <div id="timer" class="panel num">0:00.0<small id="timerSub"></small></div>
+  <div id="warn" hidden>KARI EDESSÄ!</div>
   <canvas id="mini" width="340" height="340"></canvas>
   <div class="tools">
     <button id="zin" aria-label="Lähennä">+</button>
@@ -72,7 +75,7 @@ body.touch #attr{bottom:160px}
 
 <style>
 .overlay{position:fixed;inset:0;display:grid;place-items:center;padding:14px;background:#06223dcc;z-index:5;overflow:auto}
-.card{background:#fff;border-radius:18px;padding:20px;width:min(560px,100%);box-shadow:0 10px 40px #0006}
+.card{background:#fff;border-radius:18px;padding:20px;width:min(620px,100%);box-shadow:0 10px 40px #0006}
 .card h1{font-size:40px;color:var(--sea)}
 .card h2{font-size:21px;margin:16px 0 8px}
 .lead{margin:6px 0 0;color:#46596a}
@@ -80,22 +83,31 @@ body.touch #attr{bottom:160px}
 .choice button{background:#f1f5f9;text-align:start;padding:10px 14px;display:flex;justify-content:space-between;gap:10px;align-items:center;border:2px solid transparent}
 .choice button[aria-pressed=true]{border-color:var(--sea);background:var(--sea2)}
 .choice small{color:#5a6b78}
+.boats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+@media (max-width:520px){.boats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.boats button{background:#f1f5f9;border:2px solid transparent;padding:8px 4px;display:grid;justify-items:center;gap:4px;font-size:13px;line-height:1.15}
+.boats button[aria-pressed=true]{border-color:var(--sea);background:var(--sea2);font-weight:600}
+.boats svg{width:26px;height:52px}
+.bstat{font-size:14px;color:#46596a;margin:8px 0 0;min-height:1.4em}
 .go{width:100%;background:var(--sea);color:#fff;font-size:20px;font-weight:700;min-height:56px;margin-top:18px}
 .go:disabled{opacity:.5}
 .keys{margin:14px 0 0;font-size:14px;color:#5a6b78}
 .keys b{display:inline-block;min-width:24px;text-align:center;border:1px solid #c9d3dc;border-radius:5px;padding:0 4px;margin:0 2px;color:var(--ink)}
 .chk{display:flex;align-items:center;gap:10px;margin-top:12px;min-height:44px}
 .chk input{width:22px;height:22px;accent-color:var(--sea)}
-#loading{font-size:15px;color:#5a6b78;margin-top:10px}
 </style>
 <div class="overlay" id="menu">
   <div class="card">
     <h1>Saaristoralli</h1>
-    <p class="lead">Aja oikean Turun saariston läpi: kaksi välietappia ja maaliin. Pysy vedessä, sillä jokainen karilleajo maksaa 10 sekuntia.</p>
+    <p class="lead">Kisaa neljää kilpailijaa vastaan oikean Turun saariston läpi: kaksi välietappia ja maaliin. Pysy vedessä, sillä karilleajo maksaa aikaa.</p>
     <h2>1. Lähtösatama</h2>
     <div class="choice" id="harbours"></div>
-    <h2>2. Reitti</h2>
+    <h2>2. Vene</h2>
+    <div class="boats" id="boats"></div>
+    <p class="bstat" id="bstat"></p>
+    <h2>3. Reitti</h2>
     <div class="choice" id="courses"></div>
+    <label class="chk"><input type="checkbox" id="rivalsOn" checked> Kilpailijat mukana (4 tietokoneen ohjaamaa venettä)</label>
     <label class="chk"><input type="checkbox" id="ghostOn" checked> Näytä haamuvene (oma ennätysajosi)</label>
     <button class="go" id="startBtn" disabled>Ladataan saaristoa…</button>
     <p id="satMsg" class="keys"></p>
@@ -107,34 +119,39 @@ body.touch #attr{bottom:160px}
 <style>
 #count{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;z-index:4}
 #count span{font:700 min(30vw,200px)/1 "Barlow Semi Condensed",sans-serif;color:#fff;text-shadow:0 6px 30px #0008}
+#busy{position:fixed;inset:0;display:grid;place-items:center;z-index:6;background:#06223dcc;color:#fff;font:700 24px "Barlow Semi Condensed",sans-serif}
 #penalty .card{text-align:center;border-top:10px solid var(--stop)}
 #penalty h1{color:var(--stop)}
 #penN{font-size:110px;color:var(--ink);margin:6px 0}
 .pcontent{background:#f1f5f9;border-radius:12px;padding:14px;color:#46596a}
 #finish .card{text-align:center}
-#finTime{font-size:72px;color:var(--sea);margin:6px 0}
+#finTime{font-size:64px;color:var(--sea);margin:6px 0}
 #finRec{font-weight:700;color:#1f9d55;min-height:1.4em}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
 .row2 button{min-height:52px;font-weight:700;background:#f1f5f9}
 .row2 button.pri{background:var(--sea);color:#fff}
-.board{margin-top:14px;text-align:start;font-size:15px}
-.board div{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #e6ecf1}
+.board{margin-top:14px;text-align:start;font-size:16px}
+.board div{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;gap:8px;padding:6px 0;border-bottom:1px solid #e6ecf1;align-items:center}
+.board div.me{font-weight:700;color:var(--sea)}
+.board i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.board .tm{font-variant-numeric:tabular-nums}
 </style>
 <div id="count" hidden><span id="countN">3</span></div>
+<div id="busy" hidden>Lasketaan kilpailijoiden reittejä…</div>
 <div class="overlay" id="penalty" hidden>
   <div class="card">
     <h1>Karilla!</h1>
     <p class="lead">Vene osui maahan. Kello käy koko ajan.</p>
-    <div class="num" id="penN">10</div>
+    <div class="num" id="penN">3</div>
     <div class="pcontent" id="penContent">Tähän tulee myöhemmin rangaistuksen oma sisältö.</div>
   </div>
 </div>
 <div class="overlay" id="finish" hidden>
   <div class="card">
-    <h1>Maalissa!</h1>
+    <h1 id="finH">Maalissa!</h1>
     <div class="num" id="finTime">0:00.0</div>
     <div id="finRec"></div>
-    <div class="board" id="finInfo"></div>
+    <div class="board" id="finBoard"></div>
     <div class="row2"><button id="finMenu">Valikko</button><button id="finAgain" class="pri">Aja uudelleen</button></div>
   </div>
 </div>
@@ -144,7 +161,7 @@ body.touch #attr{bottom:160px}
 <script>
 {
 /* =========================================================
-   ASETUKSET: lähtösatamat ja reitit
+   ASETUKSET
    ========================================================= */
 const HARBOURS = [
   { id: 'raisio', name: 'Raision venesatama', sub: 'Hahdenniemi', lat: 60.46318, lng: 22.11742 },
@@ -158,12 +175,26 @@ const COURSES = [
       { name: 'Airisto (maali)', lat: 60.34231, lng: 22.07290 } ] }
   // Loput 9 reittiä lisätään seuraavassa vaiheessa
 ];
-const MML_KEY = 'c8963f31-4bc8-4b4d-883c-133c4a4f7bb0';   // <-- Maanmittauslaitoksen API-avain lainausmerkkien väliin
-const PENALTY_SEC = 10;
-const BOAT_PHYS = { thrust: 15, brake: 16, revMax: 7, top: 46, dragLin: 0.12, latDrag: 2.0, yawMax: 1.15, yawResp: 4.5 };
+const MML_KEY = 'c8963f31-4bc8-4b4d-883c-133c4a4f7bb0';   // Maanmittauslaitoksen API-avain
+const PENALTY_SEC = 3;                 // rakennusvaiheessa 3 s
+const SPEED_MUL = 3;                   // pelinopeus (3 = kolminkertainen)
+const RIVAL_NAMES = ['A. Manninen', 'JP Kukkonen', 'Jimi Kiukkunen', 'Naigl Mainsail', 'Niinimaa', 'Makwan'];
+
+// Veneet: kerroin perusmoottoriveneeseen nähden
+const BOATS = [
+  { id: 'jet', name: 'Vesiskootteri', kind: 'jet', color: '#ffcc00', len: 8, wid: 3.2, m: { thrust: 1.35, top: 1.22, yaw: 1.3, lat: 1.25 }, info: 'Nopein ja ketterin – mutta herkkä ohjata.' },
+  { id: 'fish', name: 'Kalastajavene', kind: 'fish', color: '#c44a2c', len: 26, wid: 8, m: { thrust: 0.7, top: 0.74, yaw: 0.78, lat: 0.9 }, info: 'Iso ja tukeva, muita hitaampi.' },
+  ...[['Punainen', '#c8102e'], ['Sininen', '#1f5fbf'], ['Valkoinen', '#f0f0ee'], ['Musta', '#23282d'], ['Keltainen', '#f2c200'], ['Vihreä', '#1f9d55'], ['Oranssi', '#f07b00'], ['Hopea', '#9aa4ad']]
+    .map(([n, c], i) => ({ id: 'moto' + i, name: n, kind: 'moto', color: c, len: 18, wid: 6, m: { thrust: 1, top: 1, yaw: 1, lat: 1 }, info: 'Moottorivene – tasapainoinen kaikessa.' }))
+];
+function physFor(t) {
+  const S = SPEED_MUL;
+  return { thrust: 15 * S * t.m.thrust, top: 46 * S * t.m.top, brake: 16 * S, revMax: 7 * S * 0.5, dragLin: 0.12, latDrag: 2.0 * t.m.lat, yawMax: 1.15 * t.m.yaw, yawResp: 4.5, gFull: 9 * S, fadeA: 18 * S, fadeB: 28 * S };
+}
+const hullPts = t => { const l = t.len / 2, w = t.wid / 2; return [[0, -l], [w * 0.75, -l * 0.5], [-w * 0.75, -l * 0.5], [w * 0.92, l * 0.15], [-w * 0.92, l * 0.15], [w * 0.85, l * 0.86], [-w * 0.85, l * 0.86]]; };
 
 /* =========================================================
-   KARTTA-AINEISTO (Traficomin merikartasta tehty vesi/maa-maski)
+   KARTTA-AINEISTO (vesi/maa-maski merikartasta)
    ========================================================= */
 const Z = 13, X1 = 4573, Y1 = 2342, SC = 2, MW = 4992, MH = 5632, CELL = 18.87, WORLD = 256 * 2 ** Z;
 let MASK = null;
@@ -185,52 +216,39 @@ function landness(x, z) {
   const fx = x / CELL - 0.5, fz = z / CELL - 0.5, i = Math.floor(fx), j = Math.floor(fz), tx = fx - i, tz = fz - j;
   return L(i, j) * (1 - tx) * (1 - tz) + L(i + 1, j) * tx * (1 - tz) + L(i, j + 1) * (1 - tx) * tz + L(i + 1, j + 1) * tx * tz;
 }
-// etäisyys lähimpään veteen (soluina) maasoluille
-const OFFS = []; for (let dy = -12; dy <= 12; dy++) for (let dx = -12; dx <= 12; dx++) { const d = Math.hypot(dx, dy); if (d > 0 && d <= 12) OFFS.push([dx, dy, d]); } OFFS.sort((a, b) => a[2] - b[2]);
-function waterDist(i, j) { for (const [dx, dy, d] of OFFS) if (!L(i + dx, j + dy)) return d; return 13; }
-const hash = (i, j) => { let h = (i * 374761393 + j * 668265263) | 0; h = (h ^ (h >>> 13)) * 1274126177 | 0; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
-function vnoise(i, j, s) { const x = i / s, y = j / s, a = Math.floor(x), b = Math.floor(y), u = x - a, v = y - b; const f = t => t * t * (3 - 2 * t); return (hash(a, b) * (1 - f(u)) + hash(a + 1, b) * f(u)) * (1 - f(v)) + (hash(a, b + 1) * (1 - f(u)) + hash(a + 1, b + 1) * f(u)) * f(v); }
-function cellHeight(i, j) {
-  if (!L(i, j)) return 0;
-  const d = waterDist(i, j); return Math.min(16, 0.9 + (d - 1) * 1.3 * (0.55 + 0.9 * vnoise(i, j, 7)));
-}
+const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 
 /* =========================================================
-   THREE.JS-NÄKYMÄ
+   NÄKYMÄ: ortokamera suoraan ylhäältä
    ========================================================= */
 const canvas = document.getElementById('game');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.outputEncoding = THREE.sRGBEncoding;
 const scene = new THREE.Scene();
-const SKY = new THREE.Color('#a9cbe6');
-scene.background = SKY;
+scene.background = new THREE.Color('#2d4a5c');
 const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 3000);
-camera.up.set(0, 0, -1);            // pohjoinen ylös
-let viewH = 260;                    // näkyvän alueen korkeus metreinä
+camera.up.set(0, 0, -1);
+let viewH = 300;
 function setView(cx, cz, h) {
   viewH = h; const a = innerWidth / innerHeight;
   camera.left = -h * a / 2; camera.right = h * a / 2; camera.top = h / 2; camera.bottom = -h / 2; camera.updateProjectionMatrix();
   camera.position.set(cx, 1000, cz); camera.lookAt(cx, 0, cz);
 }
-scene.add(new THREE.HemisphereLight('#dfefff', '#4b5b3a', 0.75));
-const sun = new THREE.DirectionalLight('#fff4e0', 0.85); sun.position.set(-0.5, 1, 0.35); scene.add(sun);
+scene.add(new THREE.HemisphereLight('#ffffff', '#6b7b8a', 0.85));
+const sun = new THREE.DirectionalLight('#fff4e0', 0.6); sun.position.set(-0.5, 1, 0.35); scene.add(sun);
 function resize() { renderer.setSize(innerWidth, innerHeight, false); setView(camera.position.x, camera.position.z, viewH); }
 addEventListener('resize', resize); resize();
 
-// Vesi
-const water = new THREE.Mesh(new THREE.PlaneGeometry(14000, 14000), new THREE.MeshBasicMaterial({ color: '#2d4a5c' }));
-water.rotation.x = -Math.PI / 2; water.position.y = -2; water.renderOrder = -100; scene.add(water);
-
-// Maanmittauslaitoksen ilmakuvat (ortokuva, avoin WMTS, CC BY 4.0)
-const IMG = window.__IMG = { key: MML_KEY, tiles: new Map(), queue: [], active: 0, ok: true, fails: 0 };
+/* Ilmakuvatiilet (Maanmittauslaitos, ortokuva) */
+const IMG = window.__IMG = { key: MML_KEY, tiles: new Map(), queue: [], active: 0, fails: 0 };
 try { IMG.key = IMG.key || localStorage.getItem('sr_mml') || ''; } catch (e) { }
 const tileURL = (z, x, y) => `https://avoin-karttakuva.maanmittauslaitos.fi/avoin/wmts/1.0.0/ortokuva/default/WGS84_Pseudo-Mercator/${z}/${y}/${x}.jpg?api-key=${encodeURIComponent(IMG.key)}`;
 const texLoader = new THREE.TextureLoader(); texLoader.setCrossOrigin('anonymous');
 const tileGeo = new THREE.PlaneGeometry(1, 1); tileGeo.rotateX(-Math.PI / 2); tileGeo.translate(0.5, 0, 0.5);
 function tileRect(z, x, y) { const f = 2 ** (z - 13), s = 256 / f / SC * CELL; return { x0: (x * 256 / f - X1 * 256) / SC * CELL, z0: (y * 256 / f - Y1 * 256) / SC * CELL, s }; }
 function tileAt(z, wx, wz) { const f = 2 ** (z - 13); return [(wx / CELL * SC + X1 * 256) * f / 256, (wz / CELL * SC + Y1 * 256) * f / 256]; }
-function pickZ() { const mpp = viewH / innerHeight / Math.min(devicePixelRatio, 2); const z0 = Math.log2(156543.03 * Math.cos(60.4 * Math.PI / 180) / mpp); return Math.max(12, Math.min(18, Math.round(z0 + 0.3))); }
+function pickZ() { const mpp = viewH / innerHeight / Math.min(devicePixelRatio, 2); return Math.max(12, Math.min(18, Math.round(Math.log2(156543.03 * 0.494 / mpp) + 0.3))); }
 function pumpTiles(cx, cz) {
   IMG.queue.sort((a, b) => a.d(cx, cz) - b.d(cx, cz));
   while (IMG.active < 8 && IMG.queue.length) {
@@ -240,13 +258,13 @@ function pumpTiles(cx, cz) {
       IMG.active--; IMG.fails = 0;
       if (t.dead) { tex.dispose(); return; }
       tex.encoding = THREE.sRGBEncoding; tex.anisotropy = 4;
-      t.mesh.material.map = tex; t.mesh.material.color.set('#ffffff'); t.mesh.material.needsUpdate = true; t.mesh.visible = true; t.ready = true;
-    }, undefined, () => { IMG.active--; IMG.fails++; t.failed = true; if (IMG.fails > 6) IMG.ok = false; });
+      t.mesh.material.map = tex; t.mesh.material.color.set('#ffffff'); t.mesh.material.needsUpdate = true; t.mesh.visible = true;
+    }, undefined, () => { IMG.active--; IMG.fails++; });
   }
 }
 function updateTiles(cx, cz) {
   if (!IMG.key) return;
-  const z = pickZ(), a = innerWidth / innerHeight, hw = viewH * a / 2 * 1.25, hh = viewH / 2 * 1.25, now = performance.now();
+  const z = pickZ(), a = innerWidth / innerHeight, hw = viewH * a / 2 * 1.2, hh = viewH / 2 * 1.2, now = performance.now();
   for (const lv of [z - 2, z]) {
     const [tx0, ty0] = tileAt(lv, cx - hw, cz - hh), [tx1, ty1] = tileAt(lv, cx + hw, cz + hh);
     for (let y = Math.floor(ty0); y <= Math.floor(ty1); y++) for (let x = Math.floor(tx0); x <= Math.floor(tx1); x++) {
@@ -267,71 +285,100 @@ function updateTiles(cx, cz) {
 }
 
 /* =========================================================
-   VENE
+   VENEMALLIT
    ========================================================= */
-function makeBoat(ghost) {
+function hullShape(len, wid, bowSharp) {
+  const l = len / 2, w = wid / 2, sh = new THREE.Shape();
+  sh.moveTo(0, l); sh.bezierCurveTo(w * 0.7, l * bowSharp, w, l * 0.35, w, 0); sh.lineTo(w * 0.95, -l); sh.lineTo(-w * 0.95, -l); sh.lineTo(-w, 0); sh.bezierCurveTo(-w, l * 0.35, -w * 0.7, l * bowSharp, 0, l);
+  return sh;
+}
+function slab(shape, depth, y, mat, sx = 1, sz = 1) { const g = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: false }); g.rotateX(-Math.PI / 2); g.scale(sx, 1, sz); const m = new THREE.Mesh(g, mat); m.position.y = y; return m; }
+function box(w, h, d, x, y, z, mat) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); return m; }
+function makeBoat(t, ghost) {
   const g = new THREE.Group();
-  const M = (c, o = {}) => ghost ? new THREE.MeshBasicMaterial({ color: '#dff3ff', transparent: true, opacity: 0.35, depthWrite: false }) : new THREE.MeshLambertMaterial({ color: c, ...o });
-  const sh = new THREE.Shape();
-  sh.moveTo(0, 7.2); sh.bezierCurveTo(1.6, 5.5, 2.3, 3, 2.3, 0); sh.lineTo(2.2, -6.2); sh.lineTo(-2.2, -6.2); sh.lineTo(-2.3, 0); sh.bezierCurveTo(-2.3, 3, -1.6, 5.5, 0, 7.2);
-  const hullG = new THREE.ExtrudeGeometry(sh, { depth: 1.7, bevelEnabled: false }); hullG.rotateX(-Math.PI / 2);
-  const hull = new THREE.Mesh(hullG, M('#f4f4f2')); hull.position.y = -0.3; g.add(hull);
-  const stripeG = new THREE.ExtrudeGeometry(sh, { depth: 0.45, bevelEnabled: false }); stripeG.rotateX(-Math.PI / 2); stripeG.scale(1.03, 1, 1.01);
-  const stripe = new THREE.Mesh(stripeG, M('#0b4f8a')); stripe.position.y = 0.05; g.add(stripe);
-  const deckG = new THREE.ExtrudeGeometry(sh, { depth: 0.1, bevelEnabled: false }); deckG.rotateX(-Math.PI / 2); deckG.scale(0.86, 1, 0.9);
-  const deck = new THREE.Mesh(deckG, M('#d9c7a5')); deck.position.y = 1.4; g.add(deck);
-  const cab = new THREE.Mesh(new THREE.BoxGeometry(3.4, 1.3, 3.4), M('#1d2b36')); cab.position.set(0, 2.1, 0.2); g.add(cab);
-  const ws = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.9, 0.25), M('#8fc1e8')); ws.position.set(0, 2.9, -1.4); ws.rotation.x = -0.5; g.add(ws);
-  const motor = new THREE.Mesh(new THREE.BoxGeometry(1.2, 2.2, 1.0), M('#2b2f33')); motor.position.set(0, 1.0, 6.6); g.add(motor);
-  const seat = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.6, 1.6), M('#c8102e')); seat.position.set(0, 1.8, 3.6); g.add(seat);
+  const M = c => ghost ? new THREE.MeshBasicMaterial({ color: '#e8f6ff', transparent: true, opacity: 0.4, depthWrite: false }) : new THREE.MeshLambertMaterial({ color: c });
+  const L2 = t.len, W = t.wid;
+  if (t.kind === 'jet') {
+    const sh = hullShape(L2, W, 0.75);
+    g.add(slab(sh, 1.2, 0, M(t.color)));
+    g.add(slab(sh, 0.3, 1.2, M('#ffffff'), 0.7, 0.6));
+    g.add(box(W * 0.45, 0.8, L2 * 0.42, 0, 1.6, L2 * 0.12, M('#1b1f22')));
+    g.add(box(W * 0.9, 0.3, 0.4, 0, 2.1, -L2 * 0.12, M('#1b1f22')));
+  } else if (t.kind === 'fish') {
+    const sh = hullShape(L2, W, 0.6);
+    g.add(slab(sh, 2.2, -0.3, M(t.color)));
+    g.add(slab(sh, 0.15, 1.9, M('#b98f5b'), 0.9, 0.95));
+    g.add(box(W * 0.62, 3.2, L2 * 0.28, 0, 3.4, L2 * 0.02, M('#f1f1ee')));
+    g.add(box(W * 0.66, 0.5, L2 * 0.31, 0, 5.2, L2 * 0.02, M('#2f3a42')));
+    g.add(box(W * 0.55, 0.8, L2 * 0.08, 0, 3.6, -L2 * 0.13, M('#8fc1e8')));
+    g.add(box(W * 0.7, 1.0, L2 * 0.18, 0, 2.4, L2 * 0.32, M('#465a3c')));
+    g.add(box(0.6, 6, 0.6, 0, 5, -L2 * 0.3, M('#dcdcdc')));
+  } else {
+    const sh = hullShape(L2, W, 0.72);
+    g.add(slab(sh, 1.7, -0.3, M('#f4f4f2')));
+    g.add(slab(sh, 0.5, 0.05, M(t.color), 1.03, 1.01));
+    g.add(slab(sh, 0.1, 1.4, M('#d9c7a5'), 0.86, 0.9));
+    g.add(box(W * 0.74, 1.3, L2 * 0.25, 0, 2.1, L2 * 0.02, M(t.color === '#23282d' ? '#4a5560' : '#1d2b36')));
+    g.add(box(W * 0.7, 0.9, 0.3, 0, 2.9, -L2 * 0.1, M('#8fc1e8')));
+    g.add(box(W * 0.7, 0.6, L2 * 0.12, 0, 1.8, L2 * 0.27, M(t.color)));
+    g.add(box(W * 0.26, 2.2, L2 * 0.07, 0, 1.0, L2 * 0.49, M('#2b2f33')));
+  }
   return g;
 }
-const boatMesh = makeBoat(false); scene.add(boatMesh);
-const ghostMesh = makeBoat(true); scene.add(ghostMesh); ghostMesh.visible = false;
-const boat = { x: 0, z: 0, h: 0, vx: 0, vz: 0, yaw: 0, steer: 0, pitch: 0 };
-const HULL_PTS = [[0, -7], [1.7, -3.5], [-1.7, -3.5], [2.1, 1], [-2.1, 1], [2, 5.8], [-2, 5.8]]; // [oikea, eteen-]: keula -z
-
-// Peräaalto (nauha, joka haalistuu)
-const WAKE_N = 140;
-const wakeGeo = new THREE.BufferGeometry();
-const wPos = new Float32Array(WAKE_N * 2 * 3), wA = new Float32Array(WAKE_N * 2);
-wakeGeo.setAttribute('position', new THREE.BufferAttribute(wPos, 3));
-wakeGeo.setAttribute('alpha', new THREE.BufferAttribute(wA, 1));
-{ const ix = []; for (let i = 0; i < WAKE_N - 1; i++) { const a = i * 2; ix.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } wakeGeo.setIndex(ix); }
-const wakeMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide,
-  vertexShader: 'attribute float alpha;varying float vA;void main(){vA=alpha;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader: 'varying float vA;void main(){gl_FragColor=vec4(1.,1.,1.,vA);}' });
-const wake = new THREE.Mesh(wakeGeo, wakeMat); wake.frustumCulled = false; scene.add(wake);
-let trail = [], trailT = 0;
-function updateWake(dt, speed) {
-  trailT += dt;
-  for (const p of trail) p.age += dt;
-  if (trailT > 0.05) {
-    trailT = 0;
-    const fx = Math.sin(boat.h), fz = -Math.cos(boat.h);
-    trail.unshift({ x: boat.x - fx * 6.5, z: boat.z - fz * 6.5, rx: Math.cos(boat.h), rz: Math.sin(boat.h), age: 0, s: Math.min(1, speed / 25) });
-    if (trail.length > WAKE_N) trail.length = WAKE_N;
-  }
-  const MAXA = 4;
-  for (let i = 0; i < WAKE_N; i++) {
-    const p = trail[i] || trail[trail.length - 1];
-    if (!p) { wA[i * 2] = wA[i * 2 + 1] = 0; continue; }
-    if (p.age > MAXA) { wA[i * 2] = wA[i * 2 + 1] = 0; continue; }
-    const w = 1.4 + p.age * 3.2 * (0.3 + p.s), a = trail[i] ? (1 - p.age / MAXA) ** 2 * 0.55 * p.s * Math.min(1, i / 3) : 0;
-    wPos.set([p.x + p.rx * w, 0.12, p.z + p.rz * w], i * 6); wPos.set([p.x - p.rx * w, 0.12, p.z - p.rz * w], i * 6 + 3);
-    wA[i * 2] = wA[i * 2 + 1] = a;
-  }
-  wakeGeo.attributes.position.needsUpdate = true; wakeGeo.attributes.alpha.needsUpdate = true;
+function boatIcon(t) {
+  const l = 50, w = t.kind === 'jet' ? 16 : t.kind === 'fish' ? 24 : 20;
+  const body = t.kind === 'moto' ? '#f4f4f2' : t.color;
+  return `<svg viewBox="-13 -26 26 52"><path d="M0 -25C${w / 2} -14 ${w / 2} -4 ${w / 2} 6V24H-${w / 2}V6C-${w / 2} -4 -${w / 2} -14 0 -25Z" fill="${body}" stroke="#10212f" stroke-width="1.5"/>${t.kind === 'moto' ? `<rect x="-${w / 2 - 1}" y="2" width="${w - 2}" height="5" fill="${t.color}"/><rect x="-6" y="-6" width="12" height="9" fill="#1d2b36"/>` : t.kind === 'fish' ? `<rect x="-8" y="-6" width="16" height="12" fill="#f1f1ee" stroke="#10212f"/>` : `<rect x="-3" y="-2" width="6" height="14" fill="#1b1f22"/>`}</svg>`;
 }
 
-/* =========================================================
-   ETAPIT JA NUOLI
-   ========================================================= */
+/* Peräaalto */
+function makeWake(scale) {
+  const N = 120, geo = new THREE.BufferGeometry(), pos = new Float32Array(N * 6), al = new Float32Array(N * 2);
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('alpha', new THREE.BufferAttribute(al, 1));
+  const ix = []; for (let i = 0; i < N - 1; i++) { const a = i * 2; ix.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } geo.setIndex(ix);
+  const mesh = new THREE.Mesh(geo, WAKE_MAT); mesh.frustumCulled = false; mesh.renderOrder = 1; scene.add(mesh);
+  let trail = [], tt = 0;
+  return {
+    mesh, reset() { trail = []; },
+    update(b, dt, speed) {
+      tt += dt; for (const p of trail) p.age += dt;
+      if (tt > 0.04) {
+        tt = 0; const fx = Math.sin(b.h), fz = -Math.cos(b.h);
+        trail.unshift({ x: b.x - fx * b.type.len * 0.48, z: b.z - fz * b.type.len * 0.48, rx: Math.cos(b.h), rz: Math.sin(b.h), age: 0, s: Math.min(1, speed / 40) });
+        if (trail.length > N) trail.length = N;
+      }
+      const MAXA = 3.5;
+      for (let i = 0; i < N; i++) {
+        const p = trail[i];
+        if (!p || p.age > MAXA) { al[i * 2] = al[i * 2 + 1] = 0; if (p) { pos.set([p.x, 0.12, p.z, p.x, 0.12, p.z], i * 6); } continue; }
+        const w = scale * (0.35 + p.age * 1.1 * (0.3 + p.s)), a = (1 - p.age / MAXA) ** 2 * 0.6 * p.s * Math.min(1, i / 3);
+        pos.set([p.x + p.rx * w, 0.12, p.z + p.rz * w, p.x - p.rx * w, 0.12, p.z - p.rz * w], i * 6);
+        al[i * 2] = al[i * 2 + 1] = a;
+      }
+      geo.attributes.position.needsUpdate = true; geo.attributes.alpha.needsUpdate = true;
+    }
+  };
+}
+const WAKE_MAT = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide,
+  vertexShader: 'attribute float alpha;varying float vA;void main(){vA=alpha;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader: 'varying float vA;void main(){gl_FragColor=vec4(1.,1.,1.,vA);}' });
+
+/* Nimilaput */
+function nameSprite(text, color) {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 64; const x = c.getContext('2d');
+  x.font = '700 34px Barlow Semi Condensed, Barlow, sans-serif'; const w = Math.min(250, x.measureText(text).width + 34);
+  x.fillStyle = '#0b2c4bd0'; x.beginPath(); x.roundRect ? x.roundRect(128 - w / 2, 8, w, 48, 12) : x.rect(128 - w / 2, 8, w, 48); x.fill();
+  x.fillStyle = color; x.beginPath(); x.arc(128 - w / 2 + 16, 32, 7, 0, 7); x.fill();
+  x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, 128 + 8, 34);
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false, transparent: true })); s.renderOrder = 10; return s;
+}
+
+/* Etapit, nuoli, varoitusalue */
 function label(text, color) {
   const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d');
-  x.fillStyle = color; x.beginPath(); x.arc(64, 64, 58, 0, 7); x.fill();
+  x.fillStyle = color; x.beginPath(); x.arc(64, 64, 58, 0, 7); x.fill(); x.lineWidth = 6; x.strokeStyle = '#10212f'; x.stroke();
   x.fillStyle = '#10212f'; x.font = '700 70px Barlow Semi Condensed, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, 64, 70);
-  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), fog: false })); s.scale.set(16, 16, 1); return s;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false })); s.renderOrder = 9; return s;
 }
 let marks = [];
 function makeMarks(course) {
@@ -339,45 +386,141 @@ function makeMarks(course) {
   course.wps.forEach((w, i) => {
     const p = toWorld(w.lat, w.lng), last = i === course.wps.length - 1;
     const g = new THREE.Group(); g.position.set(p.x, 0, p.z);
-    const ringMat = new THREE.MeshBasicMaterial({ color: last ? '#ff3b3b' : '#ffcc00', transparent: true, opacity: 0.9, side: THREE.DoubleSide });
-    const ring = new THREE.Mesh(new THREE.RingGeometry(38, 46, 48), ringMat); ring.rotation.x = -Math.PI / 2; ring.position.y = 0.25; g.add(ring);
-    const pole = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.6, 18, 8), new THREE.MeshLambertMaterial({ color: last ? '#ffffff' : '#ffcc00' })); pole.position.y = 9; g.add(pole);
-    if (last) { const f = new THREE.Mesh(new THREE.PlaneGeometry(10, 6), new THREE.MeshLambertMaterial({ color: '#ff3b3b', side: THREE.DoubleSide })); f.position.set(5, 15, 0); g.add(f); }
+    const ringMat = new THREE.MeshBasicMaterial({ color: last ? '#ff3b3b' : '#ffcc00', transparent: true, opacity: 0.9, side: THREE.DoubleSide, depthWrite: false });
+    const ring = new THREE.Mesh(new THREE.RingGeometry(40, 48, 56), ringMat); ring.rotation.x = -Math.PI / 2; ring.position.y = 0.3; ring.renderOrder = 2; g.add(ring);
+    const buoy = new THREE.Mesh(new THREE.CylinderGeometry(3, 3, 6, 16), new THREE.MeshLambertMaterial({ color: last ? '#ffffff' : '#ffcc00' })); buoy.position.y = 3; g.add(buoy);
     const lab = label(last ? 'M' : String(i + 1), last ? '#ff8080' : '#ffe680'); lab.position.y = 30; g.add(lab);
     scene.add(g); marks.push({ g, ring, ringMat, p, lab });
   });
 }
-const arrow = new THREE.Mesh(new THREE.ConeGeometry(3.5, 9, 3), new THREE.MeshBasicMaterial({ color: '#ffcc00', fog: false }));
-arrow.geometry.rotateX(Math.PI / 2); scene.add(arrow);
+const arrow = new THREE.Mesh(new THREE.ConeGeometry(4, 10, 3), new THREE.MeshBasicMaterial({ color: '#ffcc00' }));
+arrow.geometry.rotateX(Math.PI / 2); arrow.renderOrder = 8; scene.add(arrow);
+const warnZone = new THREE.Group();
+{
+  const f = new THREE.Mesh(new THREE.CircleGeometry(1, 40), new THREE.MeshBasicMaterial({ color: '#ff2020', transparent: true, opacity: 0.32, depthWrite: false })); f.rotation.x = -Math.PI / 2;
+  const r = new THREE.Mesh(new THREE.RingGeometry(0.85, 1, 40), new THREE.MeshBasicMaterial({ color: '#ff2020', transparent: true, opacity: 0.9, depthWrite: false })); r.rotation.x = -Math.PI / 2;
+  warnZone.add(f, r); warnZone.position.y = 0.5; warnZone.renderOrder = 3; warnZone.visible = false; scene.add(warnZone);
+}
+
+/* =========================================================
+   KILPAILIJOIDEN REITINHAKU (vesimaskilla, pysyy kaukana rannoista)
+   ========================================================= */
+class Heap {
+  constructor() { this.k = new Float64Array(4096); this.v = new Int32Array(4096); this.n = 0; }
+  push(key, val) {
+    if (this.n === this.k.length) { const k = new Float64Array(this.n * 2), v = new Int32Array(this.n * 2); k.set(this.k); v.set(this.v); this.k = k; this.v = v; }
+    let i = this.n++; const K = this.k, V = this.v;
+    while (i > 0) { const p = (i - 1) >> 1; if (K[p] <= key) break; K[i] = K[p]; V[i] = V[p]; i = p; }
+    K[i] = key; V[i] = val;
+  }
+  pop() {
+    const K = this.k, V = this.v, rv = V[0], rk = K[0], n = --this.n;
+    if (n > 0) { const key = K[n], val = V[n]; let i = 0; for (;;) { let c = 2 * i + 1; if (c >= n) break; if (c + 1 < n && K[c + 1] < K[c]) c++; if (K[c] >= key) break; K[i] = K[c]; V[i] = V[c]; i = c; } K[i] = key; V[i] = val; }
+    this.lastKey = rk; return rv;
+  }
+}
+const PATHS = new Map();
+function planPath(start, targets, PAD = 140) {
+  if (PAD < 800) { const r = planPath0(start, targets, PAD); return r || planPath(start, targets, PAD * 2.5); }
+  return null;
+}
+function planPath0(start, targets, PAD) {
+  const pts = [start, ...targets];
+  const ci = p => Math.floor(p.x / CELL), cj = p => Math.floor(p.z / CELL);
+  const i0 = Math.max(0, Math.min(...pts.map(ci)) - PAD), j0 = Math.max(0, Math.min(...pts.map(cj)) - PAD);
+  const i1 = Math.min(MW - 1, Math.max(...pts.map(ci)) + PAD), j1 = Math.min(MH - 1, Math.max(...pts.map(cj)) + PAD);
+  const W = i1 - i0 + 1, H = j1 - j0 + 1, N = W * H;
+  const blk = new Uint8Array(N), dl = new Float32Array(N);
+  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const b = L(i0 + i, j0 + j); blk[j * W + i] = b; dl[j * W + i] = b ? 0 : 1e9; }
+  // etäisyys maahan (chamfer)
+  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const k = j * W + i; if (!dl[k]) continue; let d = dl[k];
+    if (i > 0) d = Math.min(d, dl[k - 1] + 1); if (j > 0) d = Math.min(d, dl[k - W] + 1); if (i > 0 && j > 0) d = Math.min(d, dl[k - W - 1] + 1.414); if (i < W - 1 && j > 0) d = Math.min(d, dl[k - W + 1] + 1.414); dl[k] = d; }
+  for (let j = H - 1; j >= 0; j--) for (let i = W - 1; i >= 0; i--) { const k = j * W + i; if (!dl[k]) continue; let d = dl[k];
+    if (i < W - 1) d = Math.min(d, dl[k + 1] + 1); if (j < H - 1) d = Math.min(d, dl[k + W] + 1); if (i < W - 1 && j < H - 1) d = Math.min(d, dl[k + W + 1] + 1.414); if (i > 0 && j < H - 1) d = Math.min(d, dl[k + W - 1] + 1.414); dl[k] = d; }
+  const snap = p => { let bi = ci(p) - i0, bj = cj(p) - j0, best = -1, bd = 1e9; for (let r = 0; r < 30 && best < 0; r++) for (let dj = -r; dj <= r; dj++) for (let di = -r; di <= r; di++) { const i = bi + di, j = bj + dj; if (i < 0 || j < 0 || i >= W || j >= H || blk[j * W + i]) continue; const d = di * di + dj * dj; if (d < bd) { bd = d; best = j * W + i; } } return best; };
+  const dist = new Float64Array(N), par = new Int32Array(N);
+  const DIRS = [[1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1], [1, 1, 1.414], [1, -1, 1.414], [-1, 1, 1.414], [-1, -1, 1.414]];
+  let cells = [];
+  for (let leg = 0; leg < targets.length; leg++) {
+    const s = snap(pts[leg]), t = snap(pts[leg + 1]);
+    if (s < 0 || t < 0) return null;
+    dist.fill(Infinity); par.fill(-1); dist[s] = 0; const h = new Heap(); h.push(0, s);
+    while (h.n) {
+      const u = h.pop(), d = h.lastKey; if (d > dist[u]) continue; if (u === t) break;
+      const ui = u % W, uj = (u / W) | 0;
+      for (const [dx, dy, c] of DIRS) {
+        const vi = ui + dx, vj = uj + dy; if (vi < 0 || vj < 0 || vi >= W || vj >= H) continue;
+        const v = vj * W + vi; if (blk[v]) continue;
+        const cl = dl[v], pen = cl < 7 ? (7 - cl) * (7 - cl) * 0.25 : 0;
+        const nd = d + c * (1 + pen);
+        if (nd < dist[v]) { dist[v] = nd; par[v] = u; h.push(nd, v); }
+      }
+    }
+    if (par[t] < 0 && s !== t) return null;
+    const seg = []; for (let u = t; u >= 0; u = par[u]) seg.push(u); seg.reverse();
+    if (cells.length) seg.shift();
+    cells.push(...seg);
+  }
+  // soluista maailmaan, oikaisu näköyhteydellä (vähintään 2 solun etäisyys rannasta)
+  const P = cells.map(k => ({ x: (i0 + k % W + 0.5) * CELL, z: (j0 + ((k / W) | 0) + 0.5) * CELL, k }));
+  const clear = (a, b) => { const n = Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / 6) || 1; for (let s = 0; s <= n; s++) { const x = a.x + (b.x - a.x) * s / n, z = a.z + (b.z - a.z) * s / n; const i = Math.floor(x / CELL) - i0, j = Math.floor(z / CELL) - j0; if (i < 0 || j < 0 || i >= W || j >= H || dl[j * W + i] < 2.2) return false; } return true; };
+  const keep = new Set(targets.map((_, n) => -1));
+  const wpCell = targets.map(t => snap(t));
+  const sm = [P[0]]; let a = 0;
+  while (a < P.length - 1) {
+    let b = Math.min(P.length - 1, a + 60);
+    const nextWp = P.findIndex((p, idx) => idx > a && wpCell.includes(p.k)); if (nextWp > 0) b = Math.min(b, nextWp);
+    while (b > a + 1 && !clear(P[a], P[b])) b--;
+    sm.push(P[b]); a = b;
+  }
+  // tasavälinen näytteistys 10 m
+  const out = []; let acc = 0;
+  for (let i = 0; i < sm.length - 1; i++) {
+    const A = sm[i], B = sm[i + 1], d = Math.hypot(B.x - A.x, B.z - A.z);
+    for (let s = acc; s < d; s += 10) out.push({ x: A.x + (B.x - A.x) * s / d, z: A.z + (B.z - A.z) * s / d });
+    acc = (acc - d) % 10; if (acc < 0) acc += 10;
+  }
+  out.push(sm[sm.length - 1]);
+  const cum = [0]; for (let i = 1; i < out.length; i++) cum.push(cum[i - 1] + Math.hypot(out[i].x - out[i - 1].x, out[i].z - out[i - 1].z));
+  const wpIdx = targets.map(t => { let bi = 0, bd = 1e18; out.forEach((p, i) => { const d = (p.x - t.x) ** 2 + (p.z - t.z) ** 2; if (d < bd) { bd = d; bi = i; } }); return bi; });
+  return { pts: out, cum, wpIdx };
+}
 
 /* =========================================================
    PELIN TILA
    ========================================================= */
 const $ = id => document.getElementById(id);
-let harbour = null, course = null, phase = 'menu', next = 0, tStart = 0, tNow = 0, penaltyEnd = 0, crashH = 0;
-let safe = [], safeT = 0, ghostRec = [], ghostRecT = 0, ghostPlay = null, zoom = 1, camYaw = 0, countT = 0;
+let harbour = null, course = null, boatType = BOATS[2], phase = 'menu', tStart = 0, tNow = 0, countT = 0;
+let racers = [], player = null, path = null;
+window.__dbg = () => ({ phase, path: path && path.pts.length, racers: racers.map(r => ({ n: r.name, t: r.type.name, x: Math.round(r.x), z: Math.round(r.z), next: r.next, idx: r.idx, sp: Math.round(Math.hypot(r.vx, r.vz)), pen: !!r.penEnd, c: r.crashes || 0, done: r.done, time: Math.round(r.time) })) });
+let ghostRec = [], ghostRecT = 0, ghostPlay = null, zoom = 1, ghostMesh = null, lastBoard = 0;
 const keys = {}, touch = { L: 0, R: 0, G: 0, B: 0 };
 const fmtT = ms => { const s = ms / 1000, m = Math.floor(s / 60); return m + ':' + (s - m * 60).toFixed(1).padStart(4, '0'); };
 const LS = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } } };
 const bestKey = () => `sr_best_${course.id}_${harbour.id}`;
 
 /* Valikko */
+try { const sb = localStorage.getItem('sr_boat'); if (sb) boatType = BOATS.find(b => b.id === sb) || boatType; } catch (e) { }
 function renderMenu() {
   $('harbours').innerHTML = HARBOURS.map((h, i) => `<button type="button" data-i="${i}" aria-pressed="${harbour === h}"><span>${h.name}<br><small>${h.sub}</small></span></button>`).join('');
+  $('boats').innerHTML = BOATS.map((b, i) => `<button type="button" data-i="${i}" aria-pressed="${boatType === b}">${boatIcon(b)}<span>${b.name}</span></button>`).join('');
+  const P = physFor(boatType);
+  $('bstat').textContent = `${boatType.name}: ${boatType.info} Huippunopeus ${Math.round(P.top * 1.944)} solmua.`;
   $('courses').innerHTML = COURSES.map((c, i) => {
     const b = harbour && LS.get(`sr_best_${c.id}_${harbour.id}`);
     return `<button type="button" data-i="${i}" aria-pressed="${course === c}"><span>${c.name}<br><small>${c.wps.slice(0, 2).map(w => w.name).join(' → ')} → maali</small></span><small>${b ? 'Ennätys ' + fmtT(b.t) : 'Ei ennätystä'}</small></button>`;
   }).join('') + '<small style="color:#5a6b78">Loput yhdeksän reittiä lisätään seuraavassa versiossa.</small>';
   $('startBtn').disabled = !(harbour && course && MASK);
-  $('startBtn').textContent = MASK ? 'Aloita' : 'Ladataan saaristoa…';
+  $('startBtn').textContent = MASK ? (harbour ? 'Aloita' : 'Valitse lähtösatama') : 'Ladataan saaristoa…';
 }
 $('harbours').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { harbour = HARBOURS[+b.dataset.i]; renderMenu(); } });
+$('boats').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { boatType = BOATS[+b.dataset.i]; try { localStorage.setItem('sr_boat', boatType.id); } catch (x) { } renderMenu(); } });
 $('courses').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { course = COURSES[+b.dataset.i]; renderMenu(); } });
 course = COURSES[0];
 renderMenu();
 $('startBtn').addEventListener('click', () => startRace());
 
-/* Lähtöpaikka: lähin väljä vesikohta satamasta, keula avoimen veden suuntaan */
+/* Lähtöpaikka */
 function startPose(h) {
   const p = toWorld(h.lat, h.lng), ci = Math.round(p.x / CELL), cj = Math.round(p.z / CELL);
   let best = null;
@@ -397,60 +540,123 @@ function startPose(h) {
   return { x: best.x, z: best.z, h: bh };
 }
 
+/* Kilpailijat */
+function makeRacer(type, name, isAI, color) {
+  const r = { type, P: physFor(type), hull: hullPts(type), name, isAI, color, x: 0, z: 0, h: 0, vx: 0, vz: 0, yaw: 0, steer: 0, pitch: 0,
+    next: 0, done: false, time: 0, penEnd: 0, safe: [], idx: 0, skill: 1, lane: 0 };
+  r.mesh = makeBoat(type, false); scene.add(r.mesh);
+  r.wake = makeWake(Math.max(1.6, type.wid * 0.55));
+  r.label = nameSprite(name, color); scene.add(r.label);
+  return r;
+}
+function clearRacers() { for (const r of racers) { scene.remove(r.mesh, r.label, r.wake.mesh); } racers = []; }
+const fitsAt = (t, x, z, h) => { const fx = Math.sin(h), fz = -Math.cos(h), rx = Math.cos(h), rz = Math.sin(h); return hullPts(t).every(([a, b]) => landness(x + rx * a * 1.6 - fx * b * 1.3, z + rz * a * 1.6 - fz * b * 1.3) < 0.2); };
+
 function startRace() {
-  $('menu').hidden = true; $('finish').hidden = true; $('penalty').hidden = true; $('hud').hidden = false;
-  const s = startPose(harbour);
-  Object.assign(boat, { x: s.x, z: s.z, h: s.h, vx: 0, vz: 0, yaw: 0, steer: 0, pitch: 0 });
-  camYaw = s.h; trail = []; safe = [{ x: s.x, z: s.z, h: s.h }]; next = 0; ghostRec = []; ghostRecT = 0;
-  makeMarks(course); updateProg();
-  const best = $('ghostOn').checked ? LS.get(bestKey()) : null;
-  ghostPlay = best && best.g ? best.g : null; ghostMesh.visible = !!ghostPlay;
-  buildMinimap();
-  phase = 'count'; countT = performance.now(); $('count').hidden = false;
-  $('timer').firstChild.nodeValue = '0:00.0'; $('timerSub').textContent = best ? 'Ennätys ' + fmtT(best.t) : '';
+  $('busy').hidden = false;
+  setTimeout(() => {
+    $('menu').hidden = true; $('finish').hidden = true; $('penalty').hidden = true; $('hud').hidden = false;
+    const s = startPose(harbour), wps = course.wps.map(w => toWorld(w.lat, w.lng));
+    const key = course.id + '_' + harbour.id;
+    if (!PATHS.has(key)) PATHS.set(key, planPath(s, wps));
+    path = PATHS.get(key);
+    $('busy').hidden = true;
+    clearRacers();
+    player = makeRacer(boatType, 'Sinä', false, '#ffffff');
+    racers = [player];
+    if ($('rivalsOn').checked && path) {
+      const names = RIVAL_NAMES.slice().sort(() => Math.random() - 0.5).slice(0, 4);
+      const cols = ['#ff5a5a', '#5ab0ff', '#7ee07e', '#ffb34d'];
+      names.forEach((n, i) => {
+        const t = BOATS[Math.floor(Math.random() * BOATS.length)];
+        const r = makeRacer(t, n, true, cols[i]); r.skill = 0.84 + Math.random() * 0.12; r.lane = (i % 2 ? 1 : -1) * (8 + Math.random() * 10);
+        racers.push(r);
+      });
+    }
+    // lähtöruudukko
+    const slots = [[0, 0], [-1, 0], [1, 0], [0, -1.3], [-1, -1.3], [1, -1.3], [0, -2.6], [-1, -2.6], [1, -2.6], [0, -3.9], [0, 1.3]];
+    const fx = Math.sin(s.h), fz = -Math.cos(s.h), rx = Math.cos(s.h), rz = Math.sin(s.h);
+    let si = 0;
+    for (const r of racers) {
+      let placed = false;
+      while (si < slots.length && !placed) {
+        const [a, b] = slots[si++], x = s.x + rx * a * 16 + fx * b * 22, z = s.z + rz * a * 16 + fz * b * 22;
+        if (fitsAt(r.type, x, z, s.h)) { Object.assign(r, { x, z }); placed = true; }
+      }
+      if (!placed) Object.assign(r, { x: s.x, z: s.z });
+      Object.assign(r, { h: s.h, vx: 0, vz: 0, yaw: 0, steer: 0, next: 0, done: false, time: 0, penEnd: 0, idx: 0, safe: [{ x: r.x, z: r.z, h: s.h, t: 0 }] });
+    }
+    makeMarks(course); updateProg();
+    if (ghostMesh) scene.remove(ghostMesh);
+    const best = $('ghostOn').checked ? LS.get(bestKey()) : null;
+    ghostPlay = best && best.g && best.b === boatType.id ? best.g : (best && best.g ? best.g : null);
+    ghostMesh = makeBoat(best && BOATS.find(b => b.id === best.b) || boatType, true); ghostMesh.visible = !!ghostPlay; scene.add(ghostMesh);
+    ghostRec = []; ghostRecT = 0;
+    buildMinimap();
+    phase = 'count'; countT = performance.now(); $('count').hidden = false;
+    $('timer').firstChild.nodeValue = '0:00.0'; $('timerSub').textContent = best ? 'Ennätys ' + fmtT(best.t) : '';
+  }, 40);
 }
 
 function updateProg() {
   const n = course.wps.length;
-  $('progN').textContent = `${next}/${n}`;
-  [...$('prog').querySelectorAll('.dots i')].forEach((d, i) => d.classList.toggle('on', i < next));
-  marks.forEach((m, i) => { m.g.visible = i >= next; m.ringMat.opacity = i === next ? 0.95 : 0.4; });
+  $('progN').textContent = `${player.next}/${n}`;
+  [...$('prog').querySelectorAll('.dots i')].forEach((d, i) => d.classList.toggle('on', i < player.next));
+  marks.forEach((m, i) => { m.g.visible = i >= player.next; m.ringMat.opacity = i === player.next ? 0.95 : 0.4; });
 }
 
-function crash() {
-  phase = 'penalty'; penaltyEnd = performance.now() + PENALTY_SEC * 1000; crashH = boat.h;
-  boat.vx = boat.vz = 0; boat.yaw = 0;
-  $('penalty').hidden = false; $('penN').textContent = PENALTY_SEC;
+/* Karilleajo */
+function crash(r, t) {
+  r.crashes = (r.crashes || 0) + 1;
+  r.penEnd = t + PENALTY_SEC * 1000; r.crashH = r.h; r.vx = r.vz = 0; r.yaw = 0;
+  if (r === player) { phase = 'penalty'; $('penalty').hidden = false; $('penN').textContent = PENALTY_SEC; }
 }
-function respawn() {
-  const now = performance.now();
-  let p = safe[0];
-  for (const s of safe) if (now - s.t > 1500) { p = s; break; }
-  boat.x = p.x; boat.z = p.z; boat.h = crashH + Math.PI;           // eri suuntaan kuin ennen törmäystä
-  const fx = Math.sin(boat.h), fz = -Math.cos(boat.h);
-  boat.vx = fx * 6; boat.vz = fz * 6; boat.yaw = 0; boat.steer = 0;
-  safe = [{ ...p, t: now }]; trail = [];
-  $('penalty').hidden = true; phase = 'race';
+function respawn(r, t) {
+  if (r.isAI && path) {
+    const i = Math.min(path.pts.length - 2, r.idx), p = path.pts[i], q = path.pts[i + 1];
+    r.x = p.x; r.z = p.z; r.h = Math.atan2(q.x - p.x, -(q.z - p.z)); r.vx = r.vz = 0;
+  } else {
+    let p = r.safe[0];
+    for (const s of r.safe) if (t - s.t > 1500) { p = s; break; }
+    r.x = p.x; r.z = p.z; r.h = r.crashH + Math.PI;
+    r.vx = Math.sin(r.h) * 8; r.vz = -Math.cos(r.h) * 8;
+    r.safe = [{ ...p, t }];
+  }
+  r.yaw = 0; r.steer = 0; r.penEnd = 0; r.wake.reset();
+  if (r === player) { $('penalty').hidden = true; phase = 'race'; }
 }
 
-function finishRace() {
+function finishRacer(r, t) {
+  r.done = true; r.time = t - tStart;
+  if (r === player) finishPlayer();
+}
+function finishPlayer() {
   phase = 'done';
-  const t = tNow - tStart, key = bestKey(), prev = LS.get(key);
+  const t = player.time, key = bestKey(), prev = LS.get(key);
   const isRec = !prev || t < prev.t;
-  if (isRec) LS.set(key, { t, g: ghostRec, d: Date.now() });
+  if (isRec) LS.set(key, { t, g: ghostRec, b: boatType.id, d: Date.now() });
   $('finTime').textContent = fmtT(t);
   $('finRec').textContent = isRec ? (prev ? `Uusi ennätys! (${fmtT(prev.t - t)} nopeampi)` : 'Ensimmäinen ennätys tälle reitille!') : `Ennätys ${fmtT(prev.t)} · jäit ${fmtT(t - prev.t)}`;
-  $('finInfo').innerHTML = `<div><span>Reitti</span><b>${course.name}</b></div><div><span>Lähtö</span><b>${harbour.name}</b></div><div><span>Yhteinen tulostaulukko</span><span>tulossa seuraavaan versioon</span></div>`;
-  $('finish').hidden = false;
+  renderBoard(); $('finish').hidden = false;
+}
+function standings() {
+  return racers.slice().sort((a, b) => (b.done - a.done) || (a.done ? a.time - b.time : progress(b) - progress(a)));
+}
+function progress(r) { return r.next * 1e7 + (path ? path.cum[Math.min(r.idx, path.cum.length - 1)] : 0); }
+function renderBoard() {
+  const st = standings();
+  const pos = st.indexOf(player) + 1;
+  $('finH').textContent = racers.length > 1 ? `Maalissa – sija ${pos}/${racers.length}` : 'Maalissa!';
+  $('finBoard').innerHTML = st.map((r, i) => `<div class="${r === player ? 'me' : ''}"><span>${i + 1}.</span><span><i style="background:${r === player ? '#0b4f8a' : r.color}"></i>${r.name} <small style="color:#5a6b78">· ${r.type.name}</small></span><span class="tm">${r.done ? fmtT(r.time) : 'ajossa…'}</span></div>`).join('');
 }
 $('finAgain').addEventListener('click', startRace);
 $('finMenu').addEventListener('click', toMenu);
-function toMenu() { phase = 'menu'; $('hud').hidden = true; $('finish').hidden = true; $('penalty').hidden = true; $('count').hidden = true; $('menu').hidden = false; renderMenu(); }
+function toMenu() { phase = 'menu'; clearRacers(); if (ghostMesh) ghostMesh.visible = false; $('hud').hidden = true; $('finish').hidden = true; $('penalty').hidden = true; $('count').hidden = true; $('menu').hidden = false; warnZone.visible = false; $('vign').style.opacity = 0; renderMenu(); }
 $('restart').addEventListener('click', () => { if (phase !== 'menu') startRace(); });
 $('menuBtn').addEventListener('click', toMenu);
 
 /* =========================================================
-   OHJAUS: näppäimistö, kosketus, zoom
+   OHJAUS
    ========================================================= */
 addEventListener('keydown', e => {
   keys[e.code] = true;
@@ -471,49 +677,103 @@ if (isTouch) { $('touch').hidden = false; document.body.classList.add('touch'); 
 [['tL', 'L'], ['tR', 'R'], ['tG', 'G'], ['tB', 'B']].forEach(([id, k]) => {
   const b = $(id);
   const on = e => { e.preventDefault(); touch[k] = 1; b.classList.add('on'); try { b.setPointerCapture(e.pointerId); } catch (x) { } };
-  const off = e => { touch[k] = 0; b.classList.remove('on'); };
+  const off = () => { touch[k] = 0; b.classList.remove('on'); };
   b.addEventListener('pointerdown', on); b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off); b.addEventListener('lostpointercapture', off);
 });
-// nipistyszoom
 let pinch = null;
 canvas.addEventListener('touchstart', e => { if (e.touches.length === 2) pinch = { d: Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY), z: zoom }; }, { passive: true });
 canvas.addEventListener('touchmove', e => { if (pinch && e.touches.length === 2) { const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); setZoom(pinch.z * pinch.d / d); } }, { passive: true });
 canvas.addEventListener('touchend', () => { pinch = null; }, { passive: true });
+function playerInput() {
+  return [((keys.KeyW || keys.ArrowUp || touch.G) ? 1 : 0) - ((keys.KeyS || keys.ArrowDown || touch.B) ? 1 : 0),
+          ((keys.KeyD || keys.ArrowRight || touch.R) ? 1 : 0) - ((keys.KeyA || keys.ArrowLeft || touch.L) ? 1 : 0)];
+}
 
 /* =========================================================
    FYSIIKKA
    ========================================================= */
-function physics(dt, active) {
-  const P = BOAT_PHYS;
-  const thr = active ? ((keys.KeyW || keys.ArrowUp || touch.G) ? 1 : 0) - ((keys.KeyS || keys.ArrowDown || touch.B) ? 1 : 0) : 0;
-  const st = active ? ((keys.KeyD || keys.ArrowRight || touch.R) ? 1 : 0) - ((keys.KeyA || keys.ArrowLeft || touch.L) ? 1 : 0) : 0;
-  boat.steer += (st - boat.steer) * Math.min(1, dt * 7);
-  const fx = Math.sin(boat.h), fz = -Math.cos(boat.h), rx = Math.cos(boat.h), rz = Math.sin(boat.h);
-  let vf = boat.vx * fx + boat.vz * fz, vl = boat.vx * rx + boat.vz * rz;
+function physics(b, dt, thr, st) {
+  const P = b.P;
+  b.steer += (st - b.steer) * Math.min(1, dt * 7);
+  const fx = Math.sin(b.h), fz = -Math.cos(b.h), rx = Math.cos(b.h), rz = Math.sin(b.h);
+  let vf = b.vx * fx + b.vz * fz, vl = b.vx * rx + b.vz * rz;
   const dragQ = (P.thrust - P.dragLin * P.top) / (P.top * P.top);
   if (thr > 0) vf += P.thrust * dt;
-  else if (thr < 0) { if (vf > 0.5) vf -= P.brake * dt; else vf = Math.max(-P.revMax, vf - 5 * dt); }
+  else if (thr < 0) { if (vf > 0.5) vf -= P.brake * dt; else vf = Math.max(-P.revMax, vf - 15 * dt); }
   vf -= (P.dragLin * vf + dragQ * vf * Math.abs(vf)) * dt;
   if (!thr) vf *= Math.exp(-0.25 * dt);
   vl *= Math.exp(-P.latDrag * dt);
   const sp = Math.abs(vf);
-  const g = Math.min(1, sp / 9) * (1 - 0.4 * Math.max(0, Math.min(1, (sp - 18) / 28)));
-  const target = boat.steer * P.yawMax * g * (vf < -0.3 ? -1 : 1);
-  boat.yaw += (target - boat.yaw) * Math.min(1, P.yawResp * dt);
-  boat.h += boat.yaw * dt;
-  boat.vx = fx * vf + rx * vl; boat.vz = fz * vf + rz * vl;
-  boat.x += boat.vx * dt; boat.z += boat.vz * dt;
-  boat.pitch += ((thr > 0 ? 0.06 * Math.min(1, sp / 12) : 0) + sp * 0.0012 - boat.pitch) * Math.min(1, dt * 2);
+  const g = Math.min(1, sp / P.gFull) * (1 - 0.4 * Math.max(0, Math.min(1, (sp - P.fadeA) / P.fadeB)));
+  const target = b.steer * P.yawMax * g * (vf < -0.3 ? -1 : 1);
+  b.yaw += (target - b.yaw) * Math.min(1, P.yawResp * dt);
+  b.h += b.yaw * dt;
+  b.vx = fx * vf + rx * vl; b.vz = fz * vf + rz * vl;
+  b.x += b.vx * dt; b.z += b.vz * dt;
   return vf;
 }
-function hitsLand() {
-  const fx = Math.sin(boat.h), fz = -Math.cos(boat.h), rx = Math.cos(boat.h), rz = Math.sin(boat.h);
-  for (const [r, f] of HULL_PTS) { const x = boat.x + rx * r - fx * f, z = boat.z + rz * r - fz * f; if (landness(x, z) > 0.5) return true; }
+function hitsLand(b) {
+  const fx = Math.sin(b.h), fz = -Math.cos(b.h), rx = Math.cos(b.h), rz = Math.sin(b.h);
+  for (const [r, f] of b.hull) if (landness(b.x + rx * r - fx * f, b.z + rz * r - fz * f) > 0.5) return true;
   return false;
 }
-function isSafeHere() {
-  for (let a = 0; a < 8; a++) { const h = a * Math.PI / 4; if (landness(boat.x + Math.sin(h) * 28, boat.z - Math.cos(h) * 28) > 0.3) return false; }
+function isSafe(b) {
+  const R = 28 + b.type.len;
+  for (let a = 0; a < 8; a++) { const h = a * Math.PI / 4; if (landness(b.x + Math.sin(h) * R, b.z - Math.cos(h) * R) > 0.3) return false; }
   return true;
+}
+// Kari edessä? Palauttaa osumakohdan ja ajan sinne, tai null
+function lookAhead(b, secs) {
+  const sp = Math.hypot(b.vx, b.vz); if (sp < 3) return null;
+  const dx = b.vx / sp, dz = b.vz / sp, fx = Math.sin(b.h), fz = -Math.cos(b.h), rx = -dz, rz = dx;
+  const bx = b.x + fx * b.type.len / 2, bz = b.z + fz * b.type.len / 2, Lh = Math.max(30, sp * secs), w = b.type.wid / 2;
+  for (let s = 4; s <= Lh; s += 6) for (const o of [0, w, -w]) {
+    const x = bx + dx * s + rx * o, z = bz + dz * s + rz * o;
+    if (landness(x, z) > 0.5) return { x, z, t: s / sp };
+  }
+  return null;
+}
+
+/* Tekoälyn ohjaus: seuraa laskettua reittiä */
+function aiControl(r, dt) {
+  const P = path.pts, n = P.length;
+  let best = r.idx, bd = 1e18;
+  for (let i = Math.max(0, r.idx - 10); i < Math.min(n, r.idx + 60); i++) { const d = (P[i].x - r.x) ** 2 + (P[i].z - r.z) ** 2; if (d < bd) { bd = d; best = i; } }
+  r.idx = best;
+  const sp = Math.hypot(r.vx, r.vz);
+  const ti = Math.min(n - 1, best + Math.round((35 + sp * 0.7) / 10));
+  let tx = P[ti].x, tz = P[ti].z;
+  // kaistapoikkeama, ei lähellä etappeja
+  const nw = path.wpIdx[Math.min(r.next, path.wpIdx.length - 1)], fade = Math.min(1, Math.abs(nw - ti) / 25, ti / 20);
+  if (r.lane && ti + 1 < n) {
+    const ax = P[ti + 1].x - P[ti].x, az = P[ti + 1].z - P[ti].z, l = Math.hypot(ax, az) || 1;
+    const ox = tx - az / l * r.lane * fade, oz = tz + ax / l * r.lane * fade;
+    if (landness(ox, oz) < 0.05) { tx = ox; tz = oz; }
+  }
+  const want = Math.atan2(tx - r.x, -(tz - r.z)), diff = wrap(want - r.h);
+  const st = Math.max(-1, Math.min(1, diff * 2.4));
+  // mutkat edessä
+  let sharp = 0; const h0 = Math.atan2(P[Math.min(n - 1, best + 1)].x - P[best].x, -(P[Math.min(n - 1, best + 1)].z - P[best].z));
+  const span = Math.round((sp * 2.2 + 40) / 10);
+  for (let k = 2; k < span && best + k + 1 < n; k += 2) { const a = Math.atan2(P[best + k + 1].x - P[best + k].x, -(P[best + k + 1].z - P[best + k].z)); sharp = Math.max(sharp, Math.abs(wrap(a - h0)) * (1 - k / span * 0.5)); }
+  let desired = r.P.top * r.skill * (1 - Math.min(0.78, sharp * 0.55)) * (1 - Math.min(0.5, Math.abs(diff) * 0.6));
+  const hz = lookAhead(r, 1.2); if (hz) desired *= 0.35;
+  const thr = sp < desired ? 1 : (sp > desired * 1.12 ? -1 : 0);
+  return [thr, st];
+}
+
+/* Veneiden välinen törmäys (pehmeä työntö) */
+function separate() {
+  for (let i = 0; i < racers.length; i++) for (let j = i + 1; j < racers.length; j++) {
+    const a = racers[i], b = racers[j]; if (a.penEnd || b.penEnd) continue;
+    const dx = b.x - a.x, dz = b.z - a.z, d = Math.hypot(dx, dz), R = (a.type.len + b.type.len) * 0.32;
+    if (d > 0.01 && d < R) {
+      const p = (R - d) / 2, nx = dx / d, nz = dz / d, ma = a.type.len, mb = b.type.len, wa = mb / (ma + mb), wb = ma / (ma + mb);
+      a.x -= nx * p * 2 * wa; a.z -= nz * p * 2 * wa; b.x += nx * p * 2 * wb; b.z += nz * p * 2 * wb;
+      const rv = (b.vx - a.vx) * nx + (b.vz - a.vz) * nz;
+      if (rv < 0) { a.vx += nx * rv * wa; a.vz += nz * rv * wa; b.vx -= nx * rv * wb; b.vz -= nz * rv * wb; }
+    }
+  }
 }
 
 /* =========================================================
@@ -522,36 +782,32 @@ function isSafeHere() {
 let miniImg = null, miniBox = null;
 function buildMinimap() {
   const pts = [toWorld(harbour.lat, harbour.lng), ...course.wps.map(w => toWorld(w.lat, w.lng))];
-  const pad = 220;
+  const pad = 260;
   const i0 = Math.max(0, Math.floor(Math.min(...pts.map(p => p.x)) / CELL) - pad), j0 = Math.max(0, Math.floor(Math.min(...pts.map(p => p.z)) / CELL) - pad);
   const i1 = Math.min(MW, Math.ceil(Math.max(...pts.map(p => p.x)) / CELL) + pad), j1 = Math.min(MH, Math.ceil(Math.max(...pts.map(p => p.z)) / CELL) + pad);
   const w = i1 - i0, h = j1 - j0, c = document.createElement('canvas'); c.width = w; c.height = h;
   const x = c.getContext('2d'), im = x.createImageData(w, h), d = im.data;
-  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
-    const k = (j * w + i) * 4, land = L(i0 + i, j0 + j);
-    d[k] = land ? 196 : 52; d[k + 1] = land ? 186 : 122; d[k + 2] = land ? 150 : 186; d[k + 3] = 255;
-  }
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const k = (j * w + i) * 4, land = L(i0 + i, j0 + j); d[k] = land ? 196 : 52; d[k + 1] = land ? 186 : 122; d[k + 2] = land ? 150 : 186; d[k + 3] = 255; }
   x.putImageData(im, 0, 0); miniImg = c; miniBox = { i0, j0 };
 }
 const mini = $('mini'), mctx = mini.getContext('2d');
 function drawMinimap() {
   if (!miniImg) return;
-  const S = 300, W = mini.width, ci = boat.x / CELL - miniBox.i0, cj = boat.z / CELL - miniBox.j0;
+  const S = 420, W = mini.width, ci = player.x / CELL - miniBox.i0, cj = player.z / CELL - miniBox.j0;
   mctx.fillStyle = '#c4ba96'; mctx.fillRect(0, 0, W, W);
-  mctx.imageSmoothingEnabled = true;
   mctx.drawImage(miniImg, ci - S / 2, cj - S / 2, S, S, 0, 0, W, W);
   const k = W / S, tp = (x, z) => [(x / CELL - miniBox.i0 - ci + S / 2) * k, (z / CELL - miniBox.j0 - cj + S / 2) * k];
   marks.forEach((m, i) => {
-    if (i < next) return;
+    if (i < player.next) return;
     let [x, y] = tp(m.p.x, m.p.z);
-    const out = x < 8 || y < 8 || x > W - 8 || y > W - 8;
     x = Math.max(10, Math.min(W - 10, x)); y = Math.max(10, Math.min(W - 10, y));
     mctx.fillStyle = i === course.wps.length - 1 ? '#ff3b3b' : '#ffcc00'; mctx.strokeStyle = '#10212f'; mctx.lineWidth = 3;
-    mctx.beginPath(); mctx.arc(x, y, i === next ? 11 : 7, 0, 7); mctx.fill(); mctx.stroke();
-    if (!out || i === next) { mctx.fillStyle = '#10212f'; mctx.font = '700 14px Barlow, sans-serif'; mctx.textAlign = 'center'; mctx.textBaseline = 'middle'; mctx.fillText(i === course.wps.length - 1 ? 'M' : i + 1, x, y + 1); }
+    mctx.beginPath(); mctx.arc(x, y, i === player.next ? 11 : 7, 0, 7); mctx.fill(); mctx.stroke();
+    mctx.fillStyle = '#10212f'; mctx.font = '700 14px Barlow, sans-serif'; mctx.textAlign = 'center'; mctx.textBaseline = 'middle'; mctx.fillText(i === course.wps.length - 1 ? 'M' : i + 1, x, y + 1);
   });
-  if (ghostMesh.visible) { const [x, y] = tp(ghostMesh.position.x, ghostMesh.position.z); mctx.fillStyle = '#ffffffaa'; mctx.beginPath(); mctx.arc(x, y, 6, 0, 7); mctx.fill(); }
-  mctx.save(); mctx.translate(W / 2, W / 2); mctx.rotate(boat.h);
+  if (ghostMesh && ghostMesh.visible) { const [x, y] = tp(ghostMesh.position.x, ghostMesh.position.z); mctx.fillStyle = '#ffffffaa'; mctx.beginPath(); mctx.arc(x, y, 6, 0, 7); mctx.fill(); }
+  for (const r of racers) if (r.isAI) { const [x, y] = tp(r.x, r.z); if (x < 0 || y < 0 || x > W || y > W) continue; mctx.fillStyle = r.color; mctx.strokeStyle = '#10212f'; mctx.lineWidth = 2; mctx.beginPath(); mctx.arc(x, y, 7, 0, 7); mctx.fill(); mctx.stroke(); }
+  mctx.save(); mctx.translate(W / 2, W / 2); mctx.rotate(player.h);
   mctx.fillStyle = '#fff'; mctx.strokeStyle = '#c8102e'; mctx.lineWidth = 3;
   mctx.beginPath(); mctx.moveTo(0, -13); mctx.lineTo(8, 10); mctx.lineTo(0, 5); mctx.lineTo(-8, 10); mctx.closePath(); mctx.fill(); mctx.stroke(); mctx.restore();
 }
@@ -559,77 +815,89 @@ function drawMinimap() {
 /* =========================================================
    PÄÄSILMUKKA
    ========================================================= */
-const MASKLOAD = () => { MASK = decodeMask(); renderMenu(); };
-function keyUI() { $('keyRow').hidden = !!IMG.key; $('satMsg').textContent = IMG.key ? '' : 'Ilmakuvat tarvitsevat Maanmittauslaitoksen ilmaisen API-avaimen. Liitä se tähän (tallentuu tähän selaimeen) tai tiedoston alkuun.'; }
+function keyUI() { $('keyRow').hidden = !!IMG.key; if (!IMG.key) $('satMsg').textContent = 'Ilmakuvat tarvitsevat Maanmittauslaitoksen ilmaisen API-avaimen.'; }
 keyUI();
-$('keySave').addEventListener('click', () => { const k = $('keyIn').value.trim(); if (!k) return; IMG.key = k; try { localStorage.setItem('sr_mml', k); } catch (e) { } keyUI(); });
-setTimeout(MASKLOAD, 30);
-// valikon taustalla kamera kiertää saaristossa
+$('keySave').addEventListener('click', () => { const k = $('keyIn').value.trim(); if (!k) return; IMG.key = k; try { localStorage.setItem('sr_mml', k); } catch (e) { } IMG.fails = 0; IMG.warned = false; $('satMsg').textContent = ''; keyUI(); });
+setTimeout(() => { MASK = decodeMask(); renderMenu(); }, 30);
 const menuCam = toWorld(60.41, 22.12);
-let lastT = performance.now();
+let lastT = performance.now(), lx = 0, lz = 0;
+function stepRacer(r, dt, t) {
+  if (r.done && r === player) { physics(r, dt, 0, 0); return; }
+  if (r.penEnd) { if (t >= r.penEnd) respawn(r, t); return; }
+  const [thr, st] = r.isAI ? aiControl(r, dt) : playerInput();
+  physics(r, dt, r.done ? 0 : thr, st);
+  if (hitsLand(r)) { if (r.done) { r.vx = r.vz = 0; } else crash(r, t); return; }
+  if (!r.isAI) { r.st = (r.st || 0) + dt; if (r.st > 0.25) { r.st = 0; if (isSafe(r)) { r.safe.unshift({ x: r.x, z: r.z, h: r.h, t }); if (r.safe.length > 60) r.safe.length = 60; } } }
+  if (!r.isAI && path) { let best = r.idx, bd = 1e18; const P = path.pts; for (let i = Math.max(0, r.idx - 40); i < Math.min(P.length, r.idx + 80); i++) { const d = (P[i].x - r.x) ** 2 + (P[i].z - r.z) ** 2; if (d < bd) { bd = d; best = i; } } r.idx = best; }
+  if (!r.done) {
+    const w = course.wps[r.next], p = marks[r.next] ? marks[r.next].p : toWorld(w.lat, w.lng);
+    if (Math.hypot(r.x - p.x, r.z - p.z) < 50) { r.next++; if (r === player) updateProg(); if (r.next >= course.wps.length) finishRacer(r, t); }
+  }
+}
 function frame(t) {
   requestAnimationFrame(frame);
   const dt = Math.min(0.05, (t - lastT) / 1000); lastT = t;
   if (!MASK) { renderer.render(scene, camera); return; }
-  let vf = 0;
   if (phase === 'menu') {
     const a = t / 60000;
     setView(menuCam.x + Math.sin(a) * 1500, menuCam.z + Math.cos(a) * 1000, 2600);
     updateTiles(camera.position.x, camera.position.z);
-    water.position.set(camera.position.x, -2, camera.position.z);
-    boatMesh.visible = false; arrow.visible = false; ghostMesh.visible = false; wake.visible = false;
+    arrow.visible = false; warnZone.visible = false;
     renderer.render(scene, camera); return;
   }
-  boatMesh.visible = true; wake.visible = true;
   if (phase === 'count') {
     const left = 3 - Math.floor((t - countT) / 800);
     $('countN').textContent = left > 0 ? left : 'AJA!';
     if (left <= 0) { phase = 'race'; tStart = t; tNow = t; setTimeout(() => { $('count').hidden = true; }, 600); }
   }
-  if (phase === 'race' || phase === 'penalty' || phase === 'done') tNow = phase === 'done' ? tNow : t;
-  if (phase === 'race') {
-    vf = physics(dt, true);
-    if (hitsLand()) crash();
-    else {
-      safeT += dt; if (safeT > 0.25) { safeT = 0; if (isSafeHere()) { safe.unshift({ x: boat.x, z: boat.z, h: boat.h, t }); if (safe.length > 60) safe.length = 60; } }
-      const m = marks[next];
-      if (m && Math.hypot(boat.x - m.p.x, boat.z - m.p.z) < 48) { next++; updateProg(); if (next >= course.wps.length) finishRace(); }
-    }
-  } else if (phase === 'penalty') {
-    const left = Math.ceil((penaltyEnd - t) / 1000);
-    $('penN').textContent = Math.max(0, left);
-    if (t >= penaltyEnd) respawn();
-  } else if (phase === 'count' || phase === 'done') { vf = physics(dt, false); if (hitsLand()) { boat.vx = boat.vz = 0; } }
-  if (phase === 'race' || phase === 'penalty') { ghostRecT += dt; while (ghostRecT >= 0.1) { ghostRecT -= 0.1; ghostRec.push([Math.round(boat.x * 10) / 10, Math.round(boat.z * 10) / 10, Math.round(boat.h * 1000) / 1000]); } }
-  const speed = Math.hypot(boat.vx, boat.vz);
+  if (phase === 'race' || phase === 'penalty') tNow = t;
+  if (phase === 'race' || phase === 'penalty' || phase === 'done') {
+    const sub = Math.max(1, Math.ceil(dt / 0.012)), h = dt / sub;
+    for (let s = 0; s < sub; s++) { for (const r of racers) stepRacer(r, h, t); separate(); }
+    if (phase !== 'done') { ghostRecT += dt; while (ghostRecT >= 0.1) { ghostRecT -= 0.1; ghostRec.push([Math.round(player.x * 10) / 10, Math.round(player.z * 10) / 10, Math.round(player.h * 1000) / 1000]); } }
+    if (phase === 'done' && t - lastBoard > 500) { lastBoard = t; renderBoard(); }
+  }
   // haamuvene
-  if (ghostPlay && (phase === 'race' || phase === 'penalty' || phase === 'done')) {
-    const gt = (tNow - tStart) / 100, i = Math.min(ghostPlay.length - 1, Math.floor(gt)), j = Math.min(ghostPlay.length - 1, i + 1), f = Math.min(1, gt - i);
+  if (ghostPlay && ghostMesh.visible) {
+    const gt = phase === 'count' ? 0 : (tNow - tStart) / 100, i = Math.min(ghostPlay.length - 1, Math.floor(gt)), j = Math.min(ghostPlay.length - 1, i + 1), f = Math.min(1, gt - i);
     const a = ghostPlay[i], b = ghostPlay[j];
-    if (a) { ghostMesh.position.set(a[0] + (b[0] - a[0]) * f, 0.2, a[1] + (b[1] - a[1]) * f); ghostMesh.rotation.set(0, -(a[2] + (b[2] - a[2]) * f), 0); }
-  } else if (ghostPlay) { const a = ghostPlay[0]; ghostMesh.position.set(a[0], 0.2, a[1]); ghostMesh.rotation.set(0, -a[2], 0); }
-  // veneen asento
-  const bob = Math.sin(t / 380) * 0.15;
-  boatMesh.position.set(boat.x, 0.35 + bob, boat.z);
-  boatMesh.rotation.set(boat.pitch, -boat.h, Math.max(-0.22, Math.min(0.22, boat.yaw * Math.abs(vf) * 0.006)), 'YXZ');
-  updateWake(dt, phase === 'penalty' ? 0 : speed);
+    if (a) { ghostMesh.position.set(a[0] + (b[0] - a[0]) * f, 0.4, a[1] + (b[1] - a[1]) * f); ghostMesh.rotation.set(0, -(a[2] + (b[2] - a[2]) * f), 0); }
+  }
+  // veneet ja nimilaput
+  const lab = viewH * 0.034;
+  for (const r of racers) {
+    const sp = Math.hypot(r.vx, r.vz);
+    r.mesh.position.set(r.x, 0.4 + Math.sin(t / 380 + r.x) * 0.1, r.z);
+    r.mesh.rotation.set(0, -r.h, 0);
+    r.wake.update(r, dt, r.penEnd ? 0 : sp);
+    r.label.visible = r.isAI;
+    r.label.scale.set(lab * 4, lab, 1); r.label.position.set(r.x, 20, r.z - r.type.len * 0.6 - lab * 0.7);
+  }
+  // varoitusalue karista
+  const hz = (phase === 'race') ? lookAhead(player, 1.1) : null;
+  warnZone.visible = !!hz; $('warn').hidden = !hz;
+  if (hz) { const urg = Math.max(0, 1 - hz.t / 1.1), s = 14 + player.type.wid * 2; warnZone.position.set(hz.x, 0.5, hz.z); warnZone.scale.set(s, 1, s); $('vign').style.opacity = 0.25 + urg * 0.6; }
+  else $('vign').style.opacity = 0;
   // nuoli seuraavaan etappiin
-  const m = marks[next];
+  const m = marks[player.next];
   arrow.visible = !!m && phase !== 'done';
-  if (m) { const ang = Math.atan2(m.p.x - boat.x, -(m.p.z - boat.z)); arrow.position.set(boat.x + Math.sin(ang) * 24, 15, boat.z - Math.cos(ang) * 24); arrow.rotation.set(0, -ang + Math.PI, 0); }
-  // kamera: suoraan ylhäältä, pohjoinen ylös, katse hieman veneen kulkusuuntaan
-  frame.lx = (frame.lx || 0) + (boat.vx * 1.6 * Math.min(zoom, 2) - (frame.lx || 0)) * Math.min(1, dt * 2);
-  frame.lz = (frame.lz || 0) + (boat.vz * 1.6 * Math.min(zoom, 2) - (frame.lz || 0)) * Math.min(1, dt * 2);
-  const vm = 340 * zoom, asp = innerWidth / innerHeight;
-  setView(boat.x + frame.lx, boat.z + frame.lz, asp >= 1 ? vm : vm / asp);
-  water.position.set(boat.x, -2, boat.z);
+  if (m) { const ang = Math.atan2(m.p.x - player.x, -(m.p.z - player.z)), R = player.type.len + 18; arrow.position.set(player.x + Math.sin(ang) * R, 15, player.z - Math.cos(ang) * R); arrow.rotation.set(0, -ang + Math.PI, 0); const s = viewH / 340; arrow.scale.set(s, s, s); }
+  // kamera
+  const sp = Math.hypot(player.vx, player.vz), asp = innerWidth / innerHeight;
+  const vm = 280 * zoom * (1 + 0.6 * Math.min(1, sp / (46 * SPEED_MUL)));
+  const vh = asp >= 1 ? vm : vm / asp;
+  lx += (player.vx * 1.4 - lx) * Math.min(1, dt * 2); lz += (player.vz * 1.4 - lz) * Math.min(1, dt * 2);
+  const lim = vh * 0.28, ll = Math.hypot(lx, lz), k = ll > lim ? lim / ll : 1;
+  setView(player.x + lx * k, player.z + lz * k, viewH + (vh - viewH) * Math.min(1, dt * 2));
   updateTiles(camera.position.x, camera.position.z);
-  marks.forEach((mk, i) => { if (i === next) { const s = 1 + Math.sin(t / 250) * 0.06; mk.ring.scale.set(s, s, s); } });
+  marks.forEach((mk, i) => { if (i === player.next) { const s = 1 + Math.sin(t / 250) * 0.06; mk.ring.scale.set(s, s, s); } mk.lab.scale.set(viewH * 0.07, viewH * 0.07, 1); });
   // HUD
-  if (phase !== 'count') $('timer').firstChild.nodeValue = fmtT(tNow - tStart);
-  $('speedo').firstChild.nodeValue = Math.round(speed * 1.944) + ' ';
-  const nm = course && course.wps[next];
-  $('progT').textContent = nm ? (next === course.wps.length - 1 ? 'Maali: ' : `Etappi ${next + 1}: `) + nm.name.replace(' (maali)', '') + ' · ' + (Math.hypot(boat.x - marks[next].p.x, boat.z - marks[next].p.z) / 1000).toFixed(1).replace('.', ',') + ' km' : 'Maalissa';
+  if (phase !== 'count') $('timer').firstChild.nodeValue = fmtT((player.done ? player.time : tNow - tStart));
+  $('speedo').firstChild.nodeValue = Math.round(sp * 1.944) + ' ';
+  const nm = course.wps[player.next];
+  $('progT').textContent = nm ? (player.next === course.wps.length - 1 ? 'Maali: ' : `Etappi ${player.next + 1}: `) + nm.name.replace(' (maali)', '') + ' · ' + (Math.hypot(player.x - marks[player.next].p.x, player.z - marks[player.next].p.z) / 1000).toFixed(1).replace('.', ',') + ' km' : 'Maalissa';
+  $('posN').textContent = racers.length > 1 ? `${standings().indexOf(player) + 1}./${racers.length}` : '';
+  if (phase === 'penalty') $('penN').textContent = Math.max(0, Math.ceil((player.penEnd - t) / 1000));
   drawMinimap();
   renderer.render(scene, camera);
 }
